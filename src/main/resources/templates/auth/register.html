@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Đăng ký tài khoản', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="bg-primary text-white text-center p-4">
+                        <i class="bi bi-person-plus-fill display-5 mb-2"></i>
+                        <h4 class="fw-bold mb-0">ĐĂNG KÝ THÀNH VIÊN</h4>
+                        <p class="text-white-50 small mb-0">Tạo tài khoản để đặt vé và quản lý lịch hẹn tư vấn</p>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <form th:action="@{/register}" method="post" th:object="${registerDTO}">
+                            
+                            <div class="row g-3">
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold">Họ và tên <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{fullName}" placeholder="Ví dụ: Nguyễn Văn An">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Tên đăng nhập <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{username}" placeholder="Tối thiểu 4 ký tự">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Số điện thoại <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" th:field="*{phone}" placeholder="Ví dụ: 0912345678">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold">Địa chỉ Email</label>
+                                    <input type="email" class="form-control" th:field="*{email}" placeholder="email@domain.com">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" th:field="*{password}" placeholder="Tối thiểu 6 ký tự">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold">Xác nhận mật khẩu <span class="text-danger">*</span></label>
+                                    <input type="password" class="form-control" th:field="*{confirmPassword}" placeholder="Nhập lại mật khẩu">
+                                    <div class="text-danger small mt-1" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></div>
+                                </div>
+
+                                <div class="col-md-12">
+                                    <label class="form-label fw-semibold">Loại tài khoản đăng ký</label>
+                                    <select class="form-select" th:field="*{role}">
+                                        <option value="ROLE_TRAVELER">Khách hàng cá nhân (Traveler)</option>
+                                        <option value="ROLE_AGENT">Đại lý du lịch / Công ty lữ hành (Agent)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary btn-lg w-100 fw-bold shadow-sm mt-4">
+                                <i class="bi bi-check-circle me-1"></i> HOÀN TẤT ĐĂNG KÝ
+                            </button>
+                        </form>
+
+                        <div class="text-center mt-4">
+                            <span class="text-secondary small">Đã có tài khoản?</span>
+                            <a th:href="@{/login}" class="fw-semibold text-primary ms-1">Đăng nhập</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

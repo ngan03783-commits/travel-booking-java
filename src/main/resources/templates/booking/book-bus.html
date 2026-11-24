@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Đặt Vé Xe Khách - Bus Ticket', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+
+        <!-- Progress Steps -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between text-center position-relative">
+                    <div class="position-relative z-1 text-warning">
+                        <div class="rounded-circle bg-warning text-dark d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">1</div>
+                        <div class="small fw-bold mt-1 text-dark">Thông tin vé & Hành khách</div>
+                    </div>
+                    <div class="position-relative z-1 text-muted">
+                        <div class="rounded-circle bg-light border text-muted d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">2</div>
+                        <div class="small mt-1">Thanh toán trực tuyến</div>
+                    </div>
+                    <div class="position-relative z-1 text-muted">
+                        <div class="rounded-circle bg-light border text-muted d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">3</div>
+                        <div class="small mt-1">Vé điện tử (E-Ticket)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Info Column -->
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+                    <span class="badge bg-warning text-dark w-auto mb-2"><i class="bi bi-bus-front-fill me-1"></i> VẬN TẢI ĐƯỜNG BỘ</span>
+                    <h5 class="fw-bold text-dark">Chính Sách & Quy Định Đặt Vé Xe Khách</h5>
+                    <p class="small text-secondary mb-3">Quy định dịch vụ tuyến đường bộ chất lượng cao:</p>
+                    <ul class="list-unstyled small text-secondary mb-0">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Vị trí ghế/giường:</strong> Bắt buộc chọn đúng mã phòng hoặc mã giường VIP trên xe.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Điểm đón & Điểm trả:</strong> Hành khách phải chọn điểm trung chuyển hoặc bến xe cụ thể để nhà xe điều phối.</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Phụ thu cuối tuần cao điểm:</strong> Tự động tính 10% giá vé gốc vào Thứ Sáu, Thứ Bảy và Chủ Nhật.</li>
+                        <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Hành lý quá cước (&gt; 15kg):</strong> Phụ thu 50.000 VNĐ cho mỗi kiện hành lý cồng kềnh.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Right Booking Form Column -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold mb-1 text-warning-emphasis"><i class="bi bi-bus-front me-2"></i>Phiếu Đăng Ký Đặt Vé Xe Khách</h4>
+                    <p class="text-secondary small mb-4">Áp dụng mẫu dữ liệu bảng <strong>bookings</strong> kết hợp Strategy Pattern kiểm định vận tải đường bộ.</p>
+
+                    <form th:action="@{/bookings/book}" th:object="${bookingRequest}" method="post">
+                        <!-- Hidden transport type -->
+                        <input type="hidden" th:field="*{transportType}"/>
+
+                        <!-- Bus details section -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Nhà xe / Loại phương tiện</label>
+                                <input type="text" class="form-control" th:field="*{vehicleName}" required/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Hạng ghế / Loại xe</label>
+                                <select class="form-select" th:field="*{seatClass}">
+                                    <option value="Phòng VIP">Limousine Phòng VIP</option>
+                                    <option value="Giường nằm Tiêu chuẩn">Giường nằm Tiêu chuẩn</option>
+                                    <option value="Ghế thương gia">Ghế thương gia</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Tỉnh / Thành phố khởi hành</label>
+                                <input type="text" class="form-control" th:field="*{departureLocation}" required/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Tỉnh / Thành phố điểm đến</label>
+                                <input type="text" class="form-control" th:field="*{arrivalLocation}" required/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Thời gian khởi hành</label>
+                                <input type="datetime-local" class="form-control" th:field="*{departureTime}" required/>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Mã ghế / giường <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control font-monospace fw-bold" th:field="*{seatCode}" required placeholder="B04, A08..."/>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label fw-semibold small">Giá vé gốc (VNĐ)</label>
+                                <input type="number" class="form-control fw-bold text-danger" th:field="*{basePrice}" required min="50000" step="5000"/>
+                            </div>
+                        </div>
+
+                        <!-- Pickup & Dropoff section -->
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Điểm đón khách cụ thể <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{pickupPoint}" required placeholder="Bến xe Miền Đông, Cây xăng số 4..."/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Điểm trả khách cụ thể <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{dropoffPoint}" required placeholder="Bến xe Đà Lạt, Bến xe Cần Thơ..."/>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <!-- Passenger info section -->
+                        <h5 class="fw-bold mb-3 text-dark"><i class="bi bi-person-badge text-warning-emphasis me-2"></i>Thông Tin Hành Khách Đi Xe</h5>
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Họ và tên hành khách <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{passengerName}" required placeholder="VÍ DỤ: NGUYỄN VĂN AN"/>
+                                <span class="text-danger small" th:if="${#fields.hasErrors('passengerName')}" th:errors="*{passengerName}"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Số CCCD / CMND <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{passengerIdCard}" required placeholder="Số CCCD 12 số"/>
+                                <span class="text-danger small" th:if="${#fields.hasErrors('passengerIdCard')}" th:errors="*{passengerIdCard}"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Số điện thoại liên hệ <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" th:field="*{passengerPhone}" required placeholder="0901234567"/>
+                                <span class="text-danger small" th:if="${#fields.hasErrors('passengerPhone')}" th:errors="*{passengerPhone}"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Hành lý mang theo (kg)</label>
+                                <select class="form-select" th:field="*{extraBaggageKg}">
+                                    <option value="10">Hành lý tiêu chuẩn (&le; 15kg) - Miễn phí</option>
+                                    <option value="20">Hành lý cồng kềnh (&gt; 15kg) - Phụ thu +50.000 đ</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Ghi chú trung chuyển / Đón dọc đường</label>
+                                <input type="text" class="form-control" th:field="*{note}" placeholder="Đón tại cổng trường ĐH, mang theo thú cưng có lồng..."/>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 pt-3 border-top">
+                            <button type="submit" class="btn btn-warning btn-lg w-100 fw-bold text-dark shadow">
+                                <i class="bi bi-arrow-right-circle me-1"></i> TIẾP TỤC THANH TOÁN & GIỮ CHỖ
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

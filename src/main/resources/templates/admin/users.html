@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Quản lý người dùng & Phân quyền', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-0 text-danger"><i class="bi bi-shield-lock-fill me-2"></i>Quản Trị Người Dùng & Phân Quyền RBAC</h4>
+                <p class="text-secondary small mb-0">Bảng dữ liệu <strong>users</strong> - Phân quyền chung 2 vai trò: <strong>ROLE_USER</strong> (Khách hàng) và <strong>ROLE_ADMIN</strong> (Quản trị viên).</p>
+            </div>
+            <div>
+                <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary"><i class="bi bi-speedometer2 me-1"></i> Dashboard</a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light small text-secondary">
+                        <tr>
+                            <th>ID</th>
+                            <th>TÀI KHOẢN (USERNAME)</th>
+                            <th>HỌ VÀ TÊN</th>
+                            <th>EMAIL & SĐT</th>
+                            <th>VAI TRÒ</th>
+                            <th>TRẠNG THÁI</th>
+                            <th>NGÀY TẠO</th>
+                            <th class="text-end">THAY ĐỔI VAI TRÒ / KHÓA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="u : ${users}">
+                            <td class="text-secondary small" th:text="${u.id}"></td>
+                            <td>
+                                <strong class="text-primary font-monospace" th:text="${u.username}"></strong>
+                            </td>
+                            <td>
+                                <div class="fw-bold small" th:text="${u.fullName}"></div>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${u.email}"></div>
+                                <span class="small text-muted" th:text="${u.phone}"></span>
+                            </td>
+                            <td>
+                                <span th:if="${u.role.name() == 'ROLE_ADMIN'}" class="badge bg-danger">Quản trị viên (ADMIN)</span>
+                                <span th:if="${u.role.name() == 'ROLE_USER'}" class="badge bg-primary">Khách hàng (USER)</span>
+                            </td>
+                            <td>
+                                <span th:if="${u.enabled}" class="badge bg-success-subtle text-success fw-bold">Hoạt động</span>
+                                <span th:if="${!u.enabled}" class="badge bg-danger-subtle text-danger fw-bold">Đã khóa</span>
+                            </td>
+                            <td>
+                                <span class="small text-muted" th:text="${#temporals.format(u.createdAt, 'dd/MM/yyyy')}"></span>
+                            </td>
+                            <td class="text-end">
+                                <div class="d-flex justify-content-end align-items-center gap-2">
+                                    <!-- Change Role Form -->
+                                    <form th:action="@{/admin/users/{id}/change-role(id=${u.id})}" method="post" class="d-inline">
+                                        <select name="role" class="form-select form-select-sm d-inline-block" style="width: 160px;" onchange="this.form.submit()">
+                                            <option th:each="r : ${roles}"
+                                                    th:value="${r}"
+                                                    th:text="${r.displayName}"
+                                                    th:selected="${r == u.role}"></option>
+                                        </select>
+                                    </form>
+
+                                    <!-- Toggle Status Form -->
+                                    <form th:action="@{/admin/users/{id}/toggle-status(id=${u.id})}" method="post" class="d-inline">
+                                        <button type="submit"
+                                                th:class="${u.enabled ? 'btn btn-outline-danger btn-sm' : 'btn btn-outline-success btn-sm'}"
+                                                th:title="${u.enabled ? 'Khóa tài khoản' : 'Mở khóa tài khoản'}">
+                                            <i th:class="${u.enabled ? 'bi bi-lock' : 'bi bi-unlock'}"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

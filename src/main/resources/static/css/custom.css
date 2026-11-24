@@ -1,0 +1,182 @@
+:root {
+    --primary-color: #0d6efd;
+    --primary-hover: #0b5ed7;
+    --secondary-color: #0f172a;
+    --accent-air: #0284c7;
+    --accent-bus: #ea580c;
+    --bg-light: #f8fafc;
+    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg-light);
+    color: #334155;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.main-content {
+    flex: 1 0 auto;
+}
+
+/* Navbar */
+.navbar-brand {
+    font-weight: 700;
+    letter-spacing: -0.5px;
+}
+.brand-badge {
+    font-size: 0.65rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 9999px;
+    background-color: #f59e0b;
+    color: #111;
+    font-weight: 700;
+    margin-left: 6px;
+}
+
+/* Hero Section */
+.hero-banner {
+    background: linear-gradient(135deg, #1e3a8a 0%, #0284c7 60%, #0d9488 100%);
+    color: white;
+    padding: 60px 0 50px 0;
+    border-radius: 0 0 24px 24px;
+    box-shadow: 0 10px 25px -5px rgba(14, 116, 144, 0.2);
+}
+
+.search-box-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--card-shadow);
+    margin-top: -35px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+}
+
+/* Badge & Cards */
+.card-ticket {
+    border: none;
+    border-radius: 14px;
+    box-shadow: var(--card-shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    overflow: hidden;
+}
+.card-ticket:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+}
+
+.badge-air {
+    background-color: #e0f2fe;
+    color: #0369a1;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+.badge-bus {
+    background-color: #ffedd5;
+    color: #c2410c;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+}
+
+/* Seat Grid for Bus */
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #f1f5f9;
+    border-radius: 16px;
+}
+
+.seat-btn {
+    border: 2px solid #cbd5e1;
+    background: white;
+    color: #334155;
+    padding: 12px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.seat-btn:hover:not(.disabled) {
+    border-color: #0d6efd;
+    background: #eff6ff;
+}
+
+.seat-btn.selected {
+    background: #0d6efd;
+    color: white;
+    border-color: #0d6efd;
+}
+
+.seat-btn.occupied {
+    background: #e2e8f0;
+    color: #94a3b8;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    border-color: #e2e8f0;
+}
+
+/* Boarding Pass / E-Ticket */
+.e-ticket-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    position: relative;
+}
+
+.ticket-header-air {
+    background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%);
+    color: white;
+    padding: 24px;
+}
+
+.ticket-header-bus {
+    background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%);
+    color: white;
+    padding: 24px;
+}
+
+.ticket-notch-left, .ticket-notch-right {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    background-color: var(--bg-light);
+    border-radius: 50%;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+}
+.ticket-notch-left { left: -12px; }
+.ticket-notch-right { right: -12px; }
+
+.ticket-perforation {
+    border-top: 2px dashed #cbd5e1;
+    margin: 20px 0;
+}
+
+/* Print Styling */
+@media print {
+    body {
+        background: white !important;
+    }
+    .navbar, footer, .no-print, .btn-print {
+        display: none !important;
+    }
+    .e-ticket-card {
+        box-shadow: none !important;
+        border: 2px solid #000 !important;
+    }
+}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Quản lý Đặt vé', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold text-dark mb-0"><i class="bi bi-ticket-perforated text-primary me-2"></i>Quản Lý Đơn Đặt Vé (Vé Máy Bay & Vé Xe Khách)</h3>
+                <p class="text-secondary small mb-0">Bảng dữ liệu <strong>bookings</strong> - Quản lý trạng thái và phê duyệt theo State Machine.</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left me-1"></i> Quay lại Dashboard</a>
+        </div>
+
+        <div class="card border-0 shadow-sm rounded-4 bg-white p-4">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                        <tr>
+                            <th>MÃ ĐƠN</th>
+                            <th>LOẠI VÉ</th>
+                            <th>HÀNH KHÁCH</th>
+                            <th>PHƯƠNG TIỆN / TUYẾN ĐƯỜNG</th>
+                            <th>KHỞI HÀNH</th>
+                            <th>GHẾ</th>
+                            <th>TỔNG TIỀN</th>
+                            <th>TRẠNG THÁI</th>
+                            <th>THAO TÁC</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="b : ${bookings}">
+                            <td><strong class="text-primary font-monospace" th:text="${b.bookingCode}"></strong></td>
+                            <td>
+                                <span th:if="${b.transportType.name() == 'AIR'}" class="badge bg-info"><i class="bi bi-airplane-fill me-1"></i>Máy bay</span>
+                                <span th:if="${b.transportType.name() == 'BUS'}" class="badge bg-warning text-dark"><i class="bi bi-bus-front-fill me-1"></i>Xe khách</span>
+                            </td>
+                            <td>
+                                <div class="fw-bold" th:text="${b.passengerName}"></div>
+                                <div class="text-muted small" th:text="${b.passengerPhone}"></div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${b.vehicleName}"></div>
+                                <div class="text-muted small" th:text="${b.departureLocation} + ' ➔ ' + ${b.arrivalLocation}"></div>
+                            </td>
+                            <td th:text="${#temporals.format(b.departureTime, 'dd/MM/yyyy HH:mm')}"></td>
+                            <td><span class="badge bg-light text-dark border font-monospace" th:text="${b.seatCode}"></span></td>
+                            <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                            <td>
+                                <span th:if="${b.status.name() == 'CREATED'}" class="badge bg-warning text-dark">Chờ thanh toán</span>
+                                <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge bg-success">Đã xác nhận</span>
+                                <span th:if="${b.status.name() == 'CANCELLED'}" class="badge bg-secondary">Đã hủy</span>
+                            </td>
+                            <td>
+                                <div class="btn-group btn-group-sm">
+                                    <a th:href="@{'/bookings/' + ${b.id} + '/e-ticket'}" class="btn btn-outline-info" title="Xem vé điện tử">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <!-- Phê duyệt xác nhận nếu đang CREATED -->
+                                    <form th:if="${b.status.name() == 'CREATED'}" th:action="@{'/admin/bookings/' + ${b.id} + '/confirm'}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-outline-success" title="Phê duyệt xác nhận">
+                                            <i class="bi bi-check-lg"></i>
+                                        </button>
+                                    </form>
+                                    <!-- Hủy đơn nếu chưa CANCELLED -->
+                                    <form th:if="${b.status.name() != 'CANCELLED'}" th:action="@{'/admin/bookings/' + ${b.id} + '/cancel'}" method="post" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn vé này?');">
+                                        <button type="submit" class="btn btn-outline-danger" title="Hủy đơn">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(title, content)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' - Hệ Thống Đặt Vé Du Lịch'"></title>
+
+    <!-- Bootstrap 5 CSS & Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <!-- Custom Application CSS -->
+    <link th:href="@{/css/custom.css}" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm py-2">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" th:href="@{/}">
+                <i class="bi bi-compass text-warning fs-3 me-2"></i>
+                <span class="fw-bold tracking-tight">TravelPass</span>
+                <span class="badge bg-primary ms-2 fs-6">2-TABLE DB</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/}"><i class="bi bi-house-door me-1"></i> Trang chủ</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/bookings/new-air}"><i class="bi bi-airplane text-info me-1"></i> Đặt Vé Máy Bay</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/bookings/new-bus}"><i class="bi bi-bus-front text-warning me-1"></i> Đặt Vé Xe Khách</a>
+                    </li>
+                    <li sec:authorize="isAuthenticated()" class="nav-item">
+                        <a class="nav-link" th:href="@{/my-bookings}"><i class="bi bi-ticket-detailed text-success me-1"></i> Vé Của Tôi</a>
+                    </li>
+                    <li sec:authorize="hasAuthority('ROLE_ADMIN')" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle text-danger fw-bold" href="#" id="adminMenu" data-bs-toggle="dropdown">
+                            <i class="bi bi-shield-lock me-1"></i> Quản Trị Hệ Thống
+                        </a>
+                        <ul class="dropdown-menu shadow border-0" aria-labelledby="adminMenu">
+                            <li><a class="dropdown-item" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i> Dashboard Thống Kê</a></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/bookings}"><i class="bi bi-ticket-perforated me-2"></i> Quản Lý Đơn Đặt Vé</a></li>
+                            <li><a class="dropdown-item" th:href="@{/admin/users}"><i class="bi bi-people me-2"></i> Quản Trị Người Dùng & RBAC</a></li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <!-- User profile & authentication -->
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li sec:authorize="isAuthenticated()" class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center text-white" href="#" id="userMenu" data-bs-toggle="dropdown">
+                            <i class="bi bi-person-circle fs-5 me-2 text-warning"></i>
+                            <span sec:authentication="name" class="fw-semibold"></span>
+                            <span sec:authorize="hasAuthority('ROLE_ADMIN')" class="badge bg-danger ms-2">ADMIN</span>
+                            <span sec:authorize="hasAuthority('ROLE_USER')" class="badge bg-primary ms-2">USER</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenu">
+                            <li><a class="dropdown-item" th:href="@{/my-bookings}"><i class="bi bi-ticket-perforated me-2"></i> Vé & Đơn Đặt Của Tôi</a></li>
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')"><hr class="dropdown-divider"></li>
+                            <li sec:authorize="hasAuthority('ROLE_ADMIN')">
+                                <a class="dropdown-item fw-bold text-danger" th:href="@{/admin/dashboard}"><i class="bi bi-speedometer2 me-2"></i> Bàn Làm Việc Admin</a>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form th:action="@{/logout}" method="post" class="px-2">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="bi bi-box-arrow-right me-1"></i> Đăng xuất
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="btn btn-outline-light btn-sm me-2" th:href="@{/login}">
+                            <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+                        </a>
+                    </li>
+                    <li sec:authorize="!isAuthenticated()" class="nav-item">
+                        <a class="btn btn-warning btn-sm fw-semibold" th:href="@{/register}">
+                            <i class="bi bi-person-plus me-1"></i> Đăng ký
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Global Alert Notifications -->
+    <div class="container mt-3">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5 align-middle"></i>
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <th:block th:replace="${content}"/>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white pt-5 pb-4 mt-5 border-top border-secondary">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <h5 class="fw-bold text-warning d-flex align-items-center">
+                        <i class="bi bi-compass me-2"></i> HỆ THỐNG ĐẶT VÉ DU LỊCH ĐA PHƯƠNG TIỆN
+                    </h5>
+                    <p class="text-secondary small mt-2">
+                        Ứng dụng Web đặt vé máy bay & vé xe khách trực tuyến. Cơ sở dữ liệu tối ưu 2 bảng chuẩn:
+                        <strong>users</strong> (Khách hàng & Phân quyền) và <strong>bookings</strong> (Vé máy bay & Vé xe khách).
+                    </p>
+                    <p class="text-white-50 small mb-0">
+                        <strong>Trường Đại học Tài nguyên và Môi trường TP. Hồ Chí Minh</strong><br>
+                        Khoa Công Nghệ Thông Tin - Học phần: Công nghệ Java (Đồ án Cuối Kỳ)
+                    </p>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="fw-bold text-white mb-3">NHÓM SINH VIÊN THỰC HIỆN</h6>
+                    <ul class="list-unstyled text-secondary small">
+                        <li class="mb-1"><i class="bi bi-person-badge me-2 text-info"></i>Ngô Thị Ngân - MSSV: 1350080165</li>
+                        <li class="mb-1"><i class="bi bi-person-badge me-2 text-info"></i>Đặng Khánh Nhu - MSSV: 1350080193</li>
+                        <li class="mb-1"><i class="bi bi-person-badge me-2 text-info"></i>Bùi Thị Thanh Xuân - MSSV: 1350080365</li>
+                        <li class="mt-2"><i class="bi bi-mortarboard me-2 text-warning"></i>GVHD: ThS. Lê Tuấn Thu</li>
+                        <li><i class="bi bi-people me-2 text-warning"></i>Lớp: 13_ĐH_CNTT6</li>
+                    </ul>
+                </div>
+                <div class="col-md-3">
+                    <h6 class="fw-bold text-white mb-3">HỖ TRỢ & TƯ VẤN</h6>
+                    <p class="small text-secondary mb-2"><i class="bi bi-telephone text-success me-2"></i>Hotline: 1900 6868</p>
+                    <p class="small text-secondary mb-2"><i class="bi bi-envelope text-info me-2"></i>cskh@travelbooking.vn</p>
+                    <p class="small text-secondary"><i class="bi bi-geo-alt text-danger me-2"></i>236B Lê Văn Sỹ, P.1, Q. Tân Bình, TP.HCM</p>
+                </div>
+            </div>
+            <hr class="border-secondary my-4">
+            <div class="text-center text-secondary small">
+                &copy; 2026 TravelPass System - Đồ án môn học Công nghệ Java.
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>
