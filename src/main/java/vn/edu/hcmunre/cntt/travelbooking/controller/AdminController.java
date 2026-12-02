@@ -42,10 +42,13 @@ public class AdminController {
 
     @GetMapping("/dashboard")
     public String dashboard(Model model) {
+        bookingService.expireOverdueHolds();
         long totalBookings = bookingRepository.count();
         long airBookings = bookingRepository.countByTransportType(TransportType.AIR);
         long busBookings = bookingRepository.countByTransportType(TransportType.BUS);
-        long confirmedBookings = bookingRepository.countByStatus(ReservationStatus.CONFIRMED);
+        long confirmedBookings = bookingRepository.countByStatus(ReservationStatus.CONFIRMED)
+                + bookingRepository.countByStatus(ReservationStatus.CHECKED_IN);
+        long checkedInBookings = bookingRepository.countByStatus(ReservationStatus.CHECKED_IN);
         BigDecimal totalRevenue = bookingService.getTotalRevenue();
         long totalUsers = userRepository.count();
 
@@ -53,6 +56,7 @@ public class AdminController {
         model.addAttribute("airBookings", airBookings);
         model.addAttribute("busBookings", busBookings);
         model.addAttribute("confirmedBookings", confirmedBookings);
+        model.addAttribute("checkedInBookings", checkedInBookings);
         model.addAttribute("totalRevenue", totalRevenue != null ? totalRevenue : BigDecimal.ZERO);
         model.addAttribute("totalUsers", totalUsers);
         model.addAttribute("recentBookings", bookingRepository.findAllByOrderByCreatedAtDesc().stream().limit(5).toList());

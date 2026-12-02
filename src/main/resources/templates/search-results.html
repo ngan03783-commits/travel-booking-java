@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Tìm kiếm chuyến đi', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+        <div class="card border-0 shadow-sm rounded-4 p-4 mb-4 bg-white">
+            <h4 class="fw-bold mb-3"><i class="bi bi-search text-primary me-2"></i>Tìm Kiếm Chuyến Bay & Xe Khách</h4>
+            <form th:action="@{/search}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Loại phương tiện</label>
+                    <select class="form-select" name="type">
+                        <option value="ALL" th:selected="${selectedType == 'ALL'}">Tất cả</option>
+                        <option value="AIR" th:selected="${selectedType == 'AIR'}">Máy bay</option>
+                        <option value="BUS" th:selected="${selectedType == 'BUS'}">Xe khách</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Điểm đi</label>
+                    <input type="text" class="form-control" name="departure" th:value="${departure}" placeholder="TP. Hồ Chí Minh, Hà Nội...">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold">Điểm đến</label>
+                    <input type="text" class="form-control" name="arrival" th:value="${arrival}" placeholder="Đà Lạt, Đà Nẵng, Cần Thơ...">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold">Ngày khởi hành</label>
+                    <input type="date" class="form-control" name="date" th:value="${date}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Lọc chuyến</button>
+                </div>
+            </form>
+        </div>
+
+        <div th:if="${#lists.isEmpty(trips)}" class="card border-0 shadow-sm rounded-4 p-5 text-center bg-white">
+            <i class="bi bi-compass text-muted fs-1 mb-2"></i>
+            <h5>Không tìm thấy chuyến đi phù hợp</h5>
+            <p class="text-secondary small">Bạn có thể xóa bớt điều kiện lọc hoặc tự nhập thông tin chuyến mới ở trang Đặt vé.</p>
+            <div class="d-flex justify-content-center gap-2">
+                <a th:href="@{/bookings/new-air}" class="btn btn-primary btn-sm">Đặt Vé Máy Bay tùy chọn</a>
+                <a th:href="@{/bookings/new-bus}" class="btn btn-warning btn-sm text-dark">Đặt Vé Xe Khách tùy chọn</a>
+            </div>
+        </div>
+
+        <div class="row g-3" th:if="${!#lists.isEmpty(trips)}">
+            <div class="col-md-6" th:each="trip : ${trips}">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <span th:if="${trip.transportType.name() == 'AIR'}" class="badge bg-info text-white mb-1">✈️ VÉ MÁY BAY</span>
+                            <span th:if="${trip.transportType.name() == 'BUS'}" class="badge bg-warning text-dark mb-1">🚌 VÉ XE KHÁCH</span>
+                            <h5 class="fw-bold mb-0" th:text="${trip.departureLocation} + ' ➔ ' + ${trip.arrivalLocation}"></h5>
+                        </div>
+                        <span class="badge bg-success-subtle text-success fs-6" th:text="'Còn ' + ${trip.availableSeats} + '/' + ${trip.totalSeats} + ' ghế'"></span>
+                    </div>
+
+                    <p class="text-secondary small mb-2" th:text="${trip.vehicleName}"></p>
+                    <div class="row small text-muted mb-3">
+                        <div class="col-6"><i class="bi bi-calendar3 me-1"></i>Khởi hành: <strong class="text-dark" th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy HH:mm')}"></strong></div>
+                        <div class="col-6"><i class="bi bi-hourglass-split me-1"></i>Thời gian: <strong class="text-dark" th:text="${trip.durationText}"></strong></div>
+                        <div class="col-12 mt-1" th:if="${trip.pickupPoint}"><i class="bi bi-geo-alt me-1"></i>Đón: <span th:text="${trip.pickupPoint}"></span> · Trả: <span th:text="${trip.dropoffPoint}"></span></div>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small text-muted">Giá vé cơ bản:</span>
+                            <div class="fs-5 fw-bold text-danger" th:text="${#numbers.formatDecimal(trip.basePrice, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></div>
+                        </div>
+                        <a th:if="${trip.transportType.name() == 'AIR'}"
+                           th:href="@{/bookings/new-air(tripId=${trip.tripId})}"
+                           class="btn btn-primary fw-bold px-4">Chọn Ghế & Đặt Vé</a>
+                        <a th:if="${trip.transportType.name() == 'BUS'}"
+                           th:href="@{/bookings/new-bus(tripId=${trip.tripId})}"
+                           class="btn btn-warning fw-bold text-dark px-4">Chọn Ghế & Đặt Vé</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

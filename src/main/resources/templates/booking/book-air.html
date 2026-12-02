@@ -26,24 +26,40 @@
         </div>
 
         <div class="row g-4">
-            <!-- Left Info Column -->
+            <!-- Left Info & Seat Map Column -->
             <div class="col-lg-5">
                 <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
                     <span class="badge bg-info text-white w-auto mb-2"><i class="bi bi-airplane-fill me-1"></i> VẬN TẢI HÀNG KHÔNG</span>
-                    <h5 class="fw-bold text-dark">Chính Sách & Quy Định Đặt Vé Máy Bay</h5>
-                    <p class="small text-secondary mb-3">Tuân thủ nghiêm ngặt theo tiêu chuẩn của Cục Hàng không Việt Nam (CAAV):</p>
-                    <ul class="list-unstyled small text-secondary mb-0">
-                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Họ và tên hành khách:</strong> Bắt buộc có đầy đủ Họ và Tên (tối thiểu 2 từ) khớp với giấy tờ tùy thân.</li>
-                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Giấy tờ:</strong> Bắt buộc số CCCD (người lớn) hoặc Giấy khai sinh/Hộ chiếu.</li>
-                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Phụ thu hành khách:</strong>
-                            <div class="ms-4 mt-1">
-                                • Người lớn (ADULT): 100% giá gốc<br>
-                                • Trẻ em 2 - 12 tuổi (CHILD): 75% giá gốc<br>
-                                • Em bé dưới 2 tuổi (INFANT): 10% giá gốc
+                    <h5 class="fw-bold text-dark">Sơ Đồ Ghế Khoang Tàu Bay</h5>
+                    <p class="small text-secondary mb-3">Bấm chọn vị trí ghế còn trống. Ghế màu xám đã có hành khách đặt.</p>
+
+                    <div class="p-3 bg-light rounded-3 mb-3">
+                        <div class="d-flex justify-content-center gap-3 small mb-2">
+                            <span><span class="badge bg-white text-dark border">18A</span> Trống</span>
+                            <span><span class="badge bg-primary">18A</span> Đang chọn</span>
+                            <span><span class="badge bg-secondary">18A</span> Đã đặt</span>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <div class="d-flex justify-content-center gap-1" th:each="row : ${ {18, 19, 20, 21} }">
+                                <th:block th:each="col : ${ {'A','B','C','D','E','F'} }">
+                                    <button type="button"
+                                            th:with="seat=${row + col}, taken=${occupiedSeats != null and #lists.contains(occupiedSeats, seat)}"
+                                            th:disabled="${taken}"
+                                            th:attr="data-seat=${seat}"
+                                            th:class="${'btn btn-sm seat-btn font-monospace ' + (taken ? 'btn-secondary occupied' : (bookingRequest.seatCode == seat ? 'btn-primary selected' : 'btn-outline-primary'))}"
+                                            th:text="${seat}"
+                                            style="width: 44px;"></button>
+                                    <span th:if="${col == 'C'}" style="width: 14px;"></span>
+                                </th:block>
                             </div>
-                        </li>
-                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Thuế phi trường & An ninh:</strong> Cố định 120.000 VNĐ / vé.</li>
-                        <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i><strong>Hành lý mua thêm:</strong> 150.000 VNĐ cho mỗi gói 10kg.</li>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mt-2">Quy Định Giá & Hành Lý</h6>
+                    <ul class="list-unstyled small text-secondary mb-0">
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Người lớn: 100% · Trẻ em (2-11t): 75% · Em bé (&lt;2t): 10%</li>
+                        <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-2"></i>Thuế sân bay &amp; an ninh: 120.000 VNĐ / vé</li>
+                        <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-2"></i>Hành lý ký gửi: +150.000 VNĐ / mỗi 10kg</li>
                     </ul>
                 </div>
             </div>
@@ -51,46 +67,61 @@
             <!-- Right Booking Form Column -->
             <div class="col-lg-7">
                 <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
-                    <h4 class="fw-bold mb-1 text-primary"><i class="bi bi-pencil-square me-2"></i>Phiếu Đăng Ký Đặt Vé Máy Bay</h4>
-                    <p class="text-secondary small mb-4">Áp dụng mẫu dữ liệu bảng <strong>bookings</strong> kết hợp Strategy Pattern tự động tính giá.</p>
+                    <h4 class="fw-bold mb-1 text-primary"><i class="bi bi-airplane-engines me-2"></i>Đặt Vé Máy Bay Trực Tuyến</h4>
+                    <p class="text-secondary small mb-3">Chọn chuyến bay có lịch trình bên dưới, bấm chọn ghế trên sơ đồ và nhập thông tin hành khách.</p>
+
+                    <!-- Real Flight Selector -->
+                    <div class="p-3 bg-primary-subtle border border-primary-subtle rounded-3 mb-4">
+                        <label class="form-label fw-bold small text-primary-emphasis mb-1">
+                            <i class="bi bi-calendar-check me-1"></i>Chọn Chuyến Bay Đang Mở Bán:
+                        </label>
+                        <select class="form-select fw-semibold" onchange="window.location.href='/bookings/new-air?tripId=' + this.value">
+                            <option th:each="t : ${airTrips}"
+                                    th:value="${t.tripId}"
+                                    th:selected="${selectedTripId == t.tripId}"
+                                    th:text="${t.tripId + ' | ' + t.departureLocation + ' ➔ ' + t.arrivalLocation + ' | ' + t.vehicleName + ' | ' + #temporals.format(t.departureTime, 'dd/MM HH:mm') + ' (' + #numbers.formatDecimal(t.basePrice, 0, 'COMMA', 0, 'POINT') + ' đ - Còn ' + t.availableSeats + ' chỗ)'}">
+                            </option>
+                        </select>
+                    </div>
 
                     <form th:action="@{/bookings/book}" th:object="${bookingRequest}" method="post">
                         <!-- Hidden transport type -->
                         <input type="hidden" th:field="*{transportType}"/>
 
-                        <!-- Flight details section -->
+                        <!-- Flight details section (locked from selected flight) -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold small">Hãng hàng không / Tàu bay</label>
-                                <input type="text" class="form-control" th:field="*{vehicleName}" required/>
+                                <input type="text" class="form-control bg-light fw-semibold" th:field="*{vehicleName}" readonly/>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold small">Hạng vé</label>
                                 <select class="form-select" th:field="*{seatClass}">
                                     <option value="Economy Flex">Economy Flex</option>
-                                    <option value="Economy Classic">Economy Classic</option>
-                                    <option value="Business Deluxe">Business Deluxe (Thương gia)</option>
+                                    <option value="Economy Smart">Economy Smart</option>
+                                    <option value="Eco Standard">Eco Standard</option>
+                                    <option value="Business Flex">Business Flex (Thương gia)</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold small">Điểm khởi hành (Sân bay đi)</label>
-                                <input type="text" class="form-control" th:field="*{departureLocation}" required/>
+                                <input type="text" class="form-control bg-light" th:field="*{departureLocation}" readonly/>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold small">Điểm đến (Sân bay đến)</label>
-                                <input type="text" class="form-control" th:field="*{arrivalLocation}" required/>
+                                <input type="text" class="form-control bg-light" th:field="*{arrivalLocation}" readonly/>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold small">Thời gian cất cánh</label>
-                                <input type="datetime-local" class="form-control" th:field="*{departureTime}" required/>
+                                <input type="datetime-local" class="form-control bg-light" th:field="*{departureTime}" readonly/>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label fw-semibold small">Mã ghế ngồi</label>
-                                <input type="text" class="form-control font-monospace" th:field="*{seatCode}" placeholder="18A, 05C..."/>
+                                <label class="form-label fw-semibold small">Ghế đã chọn</label>
+                                <input type="text" id="selectedSeatInput" class="form-control bg-light font-monospace fw-bold text-primary" th:field="*{seatCode}" readonly/>
                             </div>
                             <div class="col-md-3">
                                 <label class="form-label fw-semibold small">Giá vé gốc (VNĐ)</label>
-                                <input type="number" class="form-control fw-bold text-danger" th:field="*{basePrice}" required min="100000" step="10000"/>
+                                <input type="number" id="basePriceRaw" class="form-control bg-light fw-bold text-danger" th:field="*{basePrice}" readonly/>
                             </div>
                         </div>
 

@@ -10,28 +10,27 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }, 6000);
 
-    // Countdown Timer for payment step (15 minutes)
+    // Countdown Timer for payment step (synced with server expiresAt)
     const countdownElement = document.getElementById("payment-countdown");
     if (countdownElement) {
-        let timeLeft = 15 * 60; // 15 minutes in seconds
+        const attrSec = parseInt(countdownElement.getAttribute("data-remaining-seconds"), 10);
+        let timeLeft = isNaN(attrSec) ? 15 * 60 : attrSec;
         const timerInterval = setInterval(function () {
             if (timeLeft <= 0) {
                 clearInterval(timerInterval);
-                countdownElement.innerHTML = "<span class='text-danger fw-bold'>Hết hạn thanh toán!</span>";
-                alert("Đã hết 15 phút giữ chỗ! Vui lòng đặt lại vé.");
-                window.location.reload();
+                countdownElement.innerHTML = "<span class='text-danger fw-bold'>Hết hạn giữ chỗ!</span>";
             } else {
                 const minutes = Math.floor(timeLeft / 60);
                 const seconds = timeLeft % 60;
-                countdownElement.innerText = 
-                    (minutes < 10 ? "0" : "") + minutes + ":" + 
+                countdownElement.innerText =
+                    (minutes < 10 ? "0" : "") + minutes + ":" +
                     (seconds < 10 ? "0" : "") + seconds;
                 timeLeft--;
             }
         }, 1000);
     }
 
-    // Bus Seat Selector Handler
+    // Interactive Seat Selector Handler (Air & Bus)
     const seatButtons = document.querySelectorAll(".seat-btn:not(.occupied)");
     const seatInput = document.getElementById("selectedSeatInput");
     const displaySeat = document.getElementById("displaySelectedSeat");
@@ -39,8 +38,14 @@ document.addEventListener("DOMContentLoaded", function () {
     if (seatButtons.length > 0 && seatInput) {
         seatButtons.forEach(button => {
             button.addEventListener("click", function () {
-                seatButtons.forEach(b => b.classList.remove("selected"));
-                this.classList.add("selected");
+                seatButtons.forEach(b => {
+                    b.classList.remove("selected", "btn-primary", "btn-warning");
+                    if (!b.classList.contains("btn-outline-primary") && !b.classList.contains("btn-outline-dark")) {
+                        b.classList.add(b.innerText.startsWith("A") || b.innerText.startsWith("B") ? "btn-outline-dark" : "btn-outline-primary");
+                    }
+                });
+                this.classList.remove("btn-outline-primary", "btn-outline-dark");
+                this.classList.add("selected", this.innerText.startsWith("A") || this.innerText.startsWith("B") ? "btn-warning" : "btn-primary");
                 const code = this.getAttribute("data-seat");
                 seatInput.value = code;
                 if (displaySeat) {

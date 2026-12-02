@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Quầy Thu Tiền & Soát Vé', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-qr-code-scan text-success me-2"></i>Quầy Thu Tiền & Soát Vé (Nhân Viên)</h3>
+                <p class="text-secondary small mb-0">Tra cứu nhanh vé theo Mã đặt vé, Tên hành khách, Số điện thoại hoặc CCCD.</p>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-warning">
+                    <div class="text-secondary small fw-bold">CHỜ THU TIỀN TẠI QUẦY</div>
+                    <h3 class="fw-bold mb-0 text-warning-emphasis" th:text="${waitingPaymentCount}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+                    <div class="text-secondary small fw-bold">VÉ HỢP LỆ CHỜ CHECK-IN</div>
+                    <h3 class="fw-bold mb-0 text-success" th:text="${readyCheckinCount}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-info">
+                    <div class="text-secondary small fw-bold">ĐÃ LÀM THỦ TỤC LÊN TÀU/XE</div>
+                    <h3 class="fw-bold mb-0 text-info-emphasis" th:text="${checkedInCount}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search Form -->
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+            <form th:action="@{/staff/dashboard}" method="get" class="row g-2 align-items-center">
+                <div class="col-md-9">
+                    <input type="text" class="form-control" name="keyword" th:value="${keyword}"
+                           placeholder="Nhập Mã vé (AIR-..., BUS-...), Họ tên, SĐT hoặc số CCCD...">
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-success fw-bold flex-fill"><i class="bi bi-search me-1"></i> Tìm Vé</button>
+                    <a th:href="@{/staff/dashboard}" class="btn btn-outline-secondary">Tất cả</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Bookings Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã Vé</th>
+                        <th>Phương Tiện & Hành Trình</th>
+                        <th>Hành Khách</th>
+                        <th>Ghế</th>
+                        <th>Tổng Tiền</th>
+                        <th>Trạng Thái</th>
+                        <th class="text-end">Nghiệp Vụ Quầy</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="b : ${bookings}">
+                        <td>
+                            <span class="fw-bold font-monospace text-primary" th:text="${b.bookingCode}"></span>
+                            <div class="small text-muted" th:text="${#temporals.format(b.departureTime, 'dd/MM HH:mm')}"></div>
+                        </td>
+                        <td>
+                            <span th:if="${b.transportType.name() == 'AIR'}" class="badge bg-info me-1">✈️ Bay</span>
+                            <span th:if="${b.transportType.name() == 'BUS'}" class="badge bg-warning text-dark me-1">🚌 Xe</span>
+                            <span class="fw-semibold" th:text="${b.departureLocation} + ' ➔ ' + ${b.arrivalLocation}"></span>
+                            <div class="small text-secondary" th:text="${b.vehicleName}"></div>
+                        </td>
+                        <td>
+                            <div class="fw-semibold" th:text="${b.passengerName}"></div>
+                            <div class="small text-muted" th:text="${b.passengerPhone} + ' · ' + ${b.passengerIdCard}"></div>
+                        </td>
+                        <td><span class="badge bg-light text-dark border font-monospace" th:text="${b.seatCode}"></span></td>
+                        <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                        <td><span th:class="${b.status.badgeClass}" th:text="${b.status.displayName}"></span></td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-1">
+                                <form th:if="${b.status.name() == 'CREATED'}"
+                                      th:action="@{'/staff/bookings/' + ${b.id} + '/collect-cash'}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-warning fw-semibold">
+                                        <i class="bi bi-cash-coin me-1"></i>Thu tiền
+                                    </button>
+                                </form>
+                                <form th:if="${b.status.name() == 'CONFIRMED'}"
+                                      th:action="@{'/staff/bookings/' + ${b.id} + '/checkin'}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-success fw-semibold">
+                                        <i class="bi bi-check2-square me-1"></i>Soát vé
+                                    </button>
+                                </form>
+                                <a th:href="@{'/bookings/' + ${b.id} + '/e-ticket'}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-qr-code"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -44,11 +44,16 @@ public class AuthController {
         }
 
         try {
+            registerDTO.setRole(vn.edu.hcmunre.cntt.travelbooking.constant.RoleType.ROLE_USER);
             userService.registerUser(registerDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
             return "redirect:/login";
         } catch (IllegalArgumentException ex) {
-            bindingResult.rejectValue("username", "error.registerDTO", ex.getMessage());
+            if (ex.getMessage() != null && ex.getMessage().contains("Mật khẩu")) {
+                bindingResult.rejectValue("confirmPassword", "error.registerDTO", ex.getMessage());
+            } else {
+                bindingResult.rejectValue("username", "error.registerDTO", ex.getMessage());
+            }
             return "auth/register";
         }
     }

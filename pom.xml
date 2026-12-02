@@ -59,6 +59,13 @@
             <artifactId>h2</artifactId>
         </dependency>
 
+        <!-- ZXing: sinh mã QR thật trên vé điện tử (render SVG phía server) -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+
         <!-- Testing Dependencies -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

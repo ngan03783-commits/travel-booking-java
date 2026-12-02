@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Tra cứu vé điện tử', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+                    <h4 class="fw-bold mb-2"><i class="bi bi-qr-code-scan text-primary me-2"></i>Tra Cứu Thông Tin Vé Điện Tử</h4>
+                    <p class="text-secondary small mb-4">Nhập Mã đặt vé và Số điện thoại hành khách để kiểm tra trạng thái vé và mã QR lên tàu/xe.</p>
+
+                    <form th:action="@{/lookup}" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Mã đặt vé (Booking Code)</label>
+                            <input type="text" class="form-control font-monospace" name="bookingCode"
+                                   th:value="${bookingCode}" required placeholder="VD: AIR-261116-VN210">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-bold">Số điện thoại hành khách</label>
+                            <input type="text" class="form-control" name="phone"
+                                   th:value="${phone}" required placeholder="VD: 0934567890">
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary fw-bold px-4">
+                                <i class="bi bi-search me-1"></i> Tra Cứu Vé Ngay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Kết quả tra cứu -->
+                <div th:if="${booking}" class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                    <div class="bg-dark text-white p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small text-white-50 d-block">KẾT QUẢ TRA CỨU MÃ VÉ</span>
+                            <h5 class="fw-bold font-monospace mb-0 text-warning" th:text="${booking.bookingCode}"></h5>
+                        </div>
+                        <span th:class="${booking.status.badgeClass}" th:text="${booking.status.displayName}"></span>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row align-items-center g-3">
+                            <div class="col-md-8">
+                                <p class="mb-1"><strong>Hành khách:</strong> <span th:text="${booking.passengerName}"></span></p>
+                                <p class="mb-1"><strong>Hành trình:</strong> <span th:text="${booking.departureLocation} + ' ➔ ' + ${booking.arrivalLocation}"></span></p>
+                                <p class="mb-1"><strong>Hãng / Nhà xe:</strong> <span th:text="${booking.vehicleName}"></span></p>
+                                <p class="mb-1"><strong>Khởi hành:</strong> <span class="text-primary fw-bold" th:text="${#temporals.format(booking.departureTime, 'dd/MM/yyyy HH:mm')}"></span></p>
+                                <p class="mb-1"><strong>Số ghế / Hạng vé:</strong> <span class="badge bg-light text-dark border font-monospace" th:text="${booking.seatCode}"></span> (<span th:text="${booking.seatClass}"></span>)</p>
+                                <p class="mb-0"><strong>Tổng tiền:</strong> <strong class="text-danger" th:text="${#numbers.formatDecimal(booking.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' VNĐ'"></strong></p>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="p-2 border rounded-3 bg-white d-inline-block" th:utext="${qrSvg}"></div>
+                                <div class="small text-muted mt-1">Mã QR xác thực</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

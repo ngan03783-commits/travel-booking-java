@@ -17,7 +17,7 @@ CREATE TABLE dbo.users (
     full_name NVARCHAR(100) NOT NULL,
     email VARCHAR(100) NULL,
     phone VARCHAR(20) NULL,
-    role VARCHAR(30) NOT NULL DEFAULT 'ROLE_USER', -- 'ROLE_USER' hoặc 'ROLE_ADMIN'
+    role VARCHAR(30) NOT NULL DEFAULT 'ROLE_USER', -- 'ROLE_USER', 'ROLE_STAFF' hoặc 'ROLE_ADMIN'
     enabled BIT NOT NULL DEFAULT 1,
     created_at DATETIME2 NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
@@ -26,7 +26,7 @@ CREATE TABLE dbo.users (
 CREATE TABLE dbo.bookings (
     id BIGINT IDENTITY(1,1) PRIMARY KEY,
     booking_code VARCHAR(50) NOT NULL UNIQUE,
-    user_id BIGINT NOT NULL,
+    user_id BIGINT NULL,
     transport_type VARCHAR(20) NOT NULL,          -- 'AIR' hoặc 'BUS'
     vehicle_name NVARCHAR(100) NOT NULL,          -- Tên hãng/phương tiện
     departure_location NVARCHAR(100) NOT NULL,    -- Điểm khởi hành
@@ -44,9 +44,14 @@ CREATE TABLE dbo.bookings (
     base_price DECIMAL(12, 2) NOT NULL,           -- Giá vé gốc
     extra_fee DECIMAL(12, 2) NOT NULL DEFAULT 0,  -- Phụ phí (Thuế sân bay, phụ thu cuối tuần, hành lý)
     total_amount DECIMAL(12, 2) NOT NULL,         -- Tổng số tiền thanh toán
-    status VARCHAR(30) NOT NULL DEFAULT 'CREATED', -- 'CREATED', 'CONFIRMED', 'CANCELLED'
+    status VARCHAR(30) NOT NULL DEFAULT 'CREATED', -- 'CREATED', 'CONFIRMED', 'CHECKED_IN', 'CANCELLED', 'EXPIRED'
     payment_method VARCHAR(30) NULL DEFAULT 'VNPAY',
     note NVARCHAR(255) NULL,
     created_at DATETIME2 NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT FK_Bookings_Users FOREIGN KEY (user_id) REFERENCES dbo.users(id) ON DELETE CASCADE
+    expires_at DATETIME2 NULL,
+    paid_at DATETIME2 NULL,
+    checked_in_at DATETIME2 NULL,
+    cancelled_at DATETIME2 NULL,
+    refund_amount DECIMAL(12, 2) NOT NULL DEFAULT 0,
+    CONSTRAINT FK_Bookings_Users FOREIGN KEY (user_id) REFERENCES dbo.users(id) ON DELETE SET NULL
 );

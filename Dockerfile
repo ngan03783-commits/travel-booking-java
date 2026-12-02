@@ -1,4 +1,4 @@
-# Stage 1: Build ·ª©ng d·ª•ng v·ªõi Maven & JDK 21
+# Stage 1: Build ứng dụng với Maven & JDK 21
 FROM maven:3.9.6-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 COPY pom.xml .
@@ -6,7 +6,7 @@ RUN mvn dependency:go-offline -B
 COPY src ./src
 RUN mvn clean package -DskipTests
 
-# Stage 2: Ch·∫°y ·ª©ng d·ª•ng v·ªõi JRE 21 g·ªçn nh·∫π
+# Stage 2: Chạy ứng dụng với JRE 21 gọn nhẹ
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=build /app/target/travel-booking-system-1.0.0.jar app.jar

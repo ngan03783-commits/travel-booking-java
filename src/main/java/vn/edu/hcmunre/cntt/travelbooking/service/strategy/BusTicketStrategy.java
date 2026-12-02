@@ -37,6 +37,11 @@ public class BusTicketStrategy implements TicketBookingStrategy {
         if (request.getDropoffPoint() == null || request.getDropoffPoint().trim().isEmpty()) {
             throw new IllegalArgumentException("Vui lòng chọn điểm trả của tuyến xe.");
         }
+
+        // Rule 3: Departure time must be in the future
+        if (request.getDepartureTime() == null || !request.getDepartureTime().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Giờ khởi hành chuyến xe phải ở trong tương lai.");
+        }
     }
 
     @Override

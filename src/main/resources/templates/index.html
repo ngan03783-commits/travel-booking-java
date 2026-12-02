@@ -5,116 +5,141 @@
 <div th:fragment="content">
 
     <!-- Hero Banner -->
-    <section class="hero-banner text-center py-5 bg-dark text-white" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
-        <div class="container py-4">
+    <section class="hero-banner text-center text-white">
+        <div class="container py-3">
             <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                <i class="bi bi-stars me-1"></i> NỀN TẢNG ĐẶT VÉ DU LỊCH 2 BẢNG (USERS & BOOKINGS)
+                <i class="bi bi-patch-check-fill me-1"></i> ĐẶT VÉ TRỰC TUYẾN NHANH CHÓNG · XUẤT VÉ QR TỨC THÌ
             </span>
-            <h1 class="display-5 fw-bold mb-3">Đặt Vé Máy Bay & Vé Xe Khách Trực Tuyến</h1>
-            <p class="lead text-white-50 max-w-700 mx-auto mb-4">
-                Tích hợp nghiệp vụ hàng không (thuế sân bay, hành lý, đối tượng hành khách) và vận tải đường bộ (ghế phòng VIP, điểm đón/trả, phụ thu cuối tuần).
+            <h1 class="display-5 fw-bold mb-3">Đặt Vé Máy Bay & Vé Xe Khách Toàn Quốc</h1>
+            <p class="lead text-white-50 mx-auto mb-4" style="max-width: 720px;">
+                Tìm chuyến tức thì, chọn ghế trực quan, giữ chỗ 15 phút và nhận vé điện tử mã QR hợp lệ ngay sau khi thanh toán.
             </p>
-            <div class="d-flex justify-content-center gap-3">
-                <a th:href="@{/bookings/new-air}" class="btn btn-info btn-lg fw-bold text-white shadow">
+            <div class="d-flex justify-content-center flex-wrap gap-3 mb-3">
+                <a th:href="@{/bookings/new-air}" class="btn btn-light btn-lg fw-bold text-primary shadow">
                     <i class="bi bi-airplane-fill me-2"></i> Đặt Vé Máy Bay
                 </a>
                 <a th:href="@{/bookings/new-bus}" class="btn btn-warning btn-lg fw-bold text-dark shadow">
                     <i class="bi bi-bus-front-fill me-2"></i> Đặt Vé Xe Khách
                 </a>
+                <a th:href="@{/lookup}" class="btn btn-outline-light btn-lg fw-semibold">
+                    <i class="bi bi-qr-code-scan me-2"></i> Tra Cứu Vé
+                </a>
             </div>
         </div>
     </section>
 
-    <!-- Quick Stats Bar -->
-    <div class="container my-4">
-        <div class="row g-3 text-center">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                    <div class="text-secondary small fw-semibold">TỔNG ĐƠN ĐẶT VÉ</div>
-                    <h3 class="fw-bold text-primary mb-0" th:text="${totalBookings}">0</h3>
+    <!-- Search Box Card -->
+    <div class="container">
+        <div class="search-box-card">
+            <form th:action="@{/search}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-secondary">Phương tiện</label>
+                    <select class="form-select" name="type">
+                        <option value="ALL">Tất cả (Bay & Xe)</option>
+                        <option value="AIR">✈️ Máy bay</option>
+                        <option value="BUS">🚌 Xe khách</option>
+                    </select>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                    <div class="text-secondary small fw-semibold">VÉ MÁY BAY ĐÃ ĐẶT</div>
-                    <h3 class="fw-bold text-info mb-0" th:text="${airCount}">0</h3>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-secondary">Điểm khởi hành</label>
+                    <input type="text" class="form-control" name="departure" placeholder="VD: TP. Hồ Chí Minh, Hà Nội...">
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white">
-                    <div class="text-secondary small fw-semibold">VÉ XE KHÁCH ĐÃ ĐẶT</div>
-                    <h3 class="fw-bold text-warning-emphasis mb-0" th:text="${busCount}">0</h3>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-secondary">Điểm đến</label>
+                    <input type="text" class="form-control" name="arrival" placeholder="VD: Đà Lạt, Đà Nẵng, Phú Quốc...">
                 </div>
-            </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-bold text-secondary">Ngày đi</label>
+                    <input type="date" class="form-control" name="date">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                        <i class="bi bi-search me-1"></i> Tìm Chuyến
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
-    <!-- 2 Main Service Cards -->
-    <div class="container my-5">
+    <!-- Upcoming Featured Trips -->
+    <section class="container my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-dark">Chuyến Bay & Chuyến Xe Sắp Khởi Hành</h3>
+                <p class="text-secondary small mb-0">Số ghế trống được cập nhật trực tiếp theo thời gian thực.</p>
+            </div>
+            <a th:href="@{/search}" class="btn btn-outline-primary btn-sm fw-semibold">
+                Xem tất cả lịch trình <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6 col-lg-3" th:each="trip : ${featuredTrips}">
+                <div class="card h-100 border-0 shadow-sm rounded-4 card-ticket">
+                    <div class="card-body d-flex flex-column p-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span th:if="${trip.transportType.name() == 'AIR'}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
+                                <i class="bi bi-airplane me-1"></i>Hàng không
+                            </span>
+                            <span th:if="${trip.transportType.name() == 'BUS'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                <i class="bi bi-bus-front me-1"></i>Xe khách
+                            </span>
+                            <span class="badge bg-success-subtle text-success fw-semibold"
+                                  th:text="'Còn ' + ${trip.availableSeats} + ' chỗ'"></span>
+                        </div>
+
+                        <h6 class="fw-bold text-dark mb-1" th:text="${trip.departureLocation} + ' ➔ ' + ${trip.arrivalLocation}"></h6>
+                        <p class="small text-secondary mb-2" th:text="${trip.vehicleName}"></p>
+
+                        <div class="small text-muted mb-3">
+                            <div><i class="bi bi-calendar-event me-1"></i><span th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy HH:mm')}"></span></div>
+                            <div><i class="bi bi-clock me-1"></i>Thời gian: <span th:text="${trip.durationText}"></span> · <span th:text="${trip.seatClass}"></span></div>
+                        </div>
+
+                        <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted small d-block">Giá chỉ từ</span>
+                                <strong class="text-danger fs-6" th:text="${#numbers.formatDecimal(trip.basePrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                            </div>
+                            <a th:if="${trip.transportType.name() == 'AIR'}"
+                               th:href="@{/bookings/new-air(tripId=${trip.tripId})}"
+                               class="btn btn-primary btn-sm fw-semibold">Chọn ghế</a>
+                            <a th:if="${trip.transportType.name() == 'BUS'}"
+                               th:href="@{/bookings/new-bus(tripId=${trip.tripId})}"
+                               class="btn btn-warning btn-sm fw-semibold text-dark">Chọn ghế</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Guarantees -->
+    <section class="container my-5">
         <div class="row g-4">
-            <!-- Air Card -->
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge bg-info-subtle text-info fw-bold px-3 py-2 rounded-pill fs-6">
-                            <i class="bi bi-airplane-fill me-1"></i> Vé Máy Bay Nội Địa
-                        </span>
-                        <span class="text-muted small">Vietnam Airlines, Vietjet, Bamboo</span>
-                    </div>
-                    <h4 class="fw-bold text-dark mb-2">Hàng Không & Vé Máy Bay</h4>
-                    <p class="text-secondary mb-4">
-                        Nghiệp vụ tính cước theo đối tượng hành khách (Người lớn 100%, Trẻ em 75%, Em bé 10%), tự động cộng thuế phi trường & phí an ninh (120.000đ), tích hợp tính phí hành lý ký gửi mua thêm (150.000đ/10kg).
-                    </p>
-                    <div class="bg-light p-3 rounded-3 mb-4">
-                        <div class="d-flex justify-content-between small text-secondary mb-1">
-                            <span><i class="bi bi-geo-alt text-primary me-1"></i> Chặng bay phổ biến:</span>
-                            <span class="fw-bold text-dark">SGN ➔ HAN / DAD / PQC</span>
-                        </div>
-                        <div class="d-flex justify-content-between small text-secondary">
-                            <span><i class="bi bi-tag text-success me-1"></i> Giá vé tiêu chuẩn:</span>
-                            <span class="fw-bold text-danger">Từ 980.000 VNĐ</span>
-                        </div>
-                    </div>
-                    <div class="mt-auto">
-                        <a th:href="@{/bookings/new-air}" class="btn btn-info w-100 fw-bold text-white py-2">
-                            <i class="bi bi-arrow-right-circle me-1"></i> Điền Thông Tin & Đặt Vé Máy Bay
-                        </a>
-                    </div>
+                    <div class="text-primary fs-2 mb-2"><i class="bi bi-grid-3x3-gap-fill"></i></div>
+                    <h5 class="fw-bold">Chọn Ghế Trực Quan</h5>
+                    <p class="text-secondary small mb-0">Sơ đồ khoang máy bay và giường nằm 2 tầng hiển thị rõ ghế đã đặt và ghế còn trống, chống trùng chỗ.</p>
                 </div>
             </div>
-
-            <!-- Bus Card -->
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                        <span class="badge bg-warning-subtle text-warning fw-bold px-3 py-2 rounded-pill fs-6">
-                            <i class="bi bi-bus-front-fill me-1"></i> Vé Xe Khách Cao Cấp
-                        </span>
-                        <span class="text-muted small">Phương Trang, Thành Bưởi, Hoàng Long</span>
-                    </div>
-                    <h4 class="fw-bold text-dark mb-2">Vận Tải Đường Bộ & Xe Khách</h4>
-                    <p class="text-secondary mb-4">
-                        Hỗ trợ chọn vị trí phòng/giường VIP (A01 - B12), xác định điểm đón & điểm trả cụ thể tại các bến xe, tự động tính phụ thu cuối tuần (10% vào Thứ 6, Thứ 7, CN) và phụ phí hành lý cồng kềnh (> 15kg).
-                    </p>
-                    <div class="bg-light p-3 rounded-3 mb-4">
-                        <div class="d-flex justify-content-between small text-secondary mb-1">
-                            <span><i class="bi bi-geo-alt text-warning me-1"></i> Tuyến xe phổ biến:</span>
-                            <span class="fw-bold text-dark">TP.HCM ➔ Đà Lạt / Cần Thơ / Nha Trang</span>
-                        </div>
-                        <div class="d-flex justify-content-between small text-secondary">
-                            <span><i class="bi bi-tag text-success me-1"></i> Giá vé tiêu chuẩn:</span>
-                            <span class="fw-bold text-danger">Từ 180.000 VNĐ</span>
-                        </div>
-                    </div>
-                    <div class="mt-auto">
-                        <a th:href="@{/bookings/new-bus}" class="btn btn-warning w-100 fw-bold text-dark py-2">
-                            <i class="bi bi-arrow-right-circle me-1"></i> Điền Thông Tin & Đặt Vé Xe Khách
-                        </a>
-                    </div>
+                    <div class="text-success fs-2 mb-2"><i class="bi bi-qr-code"></i></div>
+                    <h5 class="fw-bold">Vé Điện Tử Mã QR Chuẩn</h5>
+                    <p class="text-secondary small mb-0">Phát hành thẻ lên tàu/xe kèm mã QR xác thực tức thì, dễ dàng in ấn hoặc xuất trình tại quầy soát vé.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+                    <div class="text-warning fs-2 mb-2"><i class="bi bi-arrow-repeat"></i></div>
+                    <h5 class="fw-bold">Giữ Chỗ 15 Phút & Hoàn Hủy Rõ Ràng</h5>
+                    <p class="text-secondary small mb-0">Hỗ trợ thanh toán VNPAY-QR, MoMo, chuyển khoản ngân hàng hoặc nộp tiền mặt trực tiếp tại quầy vé.</p>
                 </div>
             </div>
         </div>
-    </div>
+    </section>
 
 </div>
 </body>

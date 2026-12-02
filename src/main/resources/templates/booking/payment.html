@@ -41,6 +41,16 @@
                     </div>
 
                     <div class="card-body p-4 p-md-5">
+                        <!-- Countdown Hold Banner -->
+                        <div th:if="${booking.status.name() == 'CREATED'}" class="alert alert-warning d-flex justify-content-between align-items-center mb-4">
+                            <span><i class="bi bi-alarm me-2"></i>Thời gian giữ chỗ còn lại trước khi tự động hủy:</span>
+                            <strong id="payment-countdown" class="fs-5 font-monospace text-danger"
+                                    th:attr="data-remaining-seconds=${remainingSeconds}">15:00</strong>
+                        </div>
+                        <div th:if="${booking.status.name() != 'CREATED'}" class="alert alert-secondary mb-4">
+                            Đơn này đang ở trạng thái: <strong th:text="${booking.status.displayName}"></strong>.
+                        </div>
+
                         <!-- Booking Summary -->
                         <div class="bg-light p-4 rounded-3 mb-4">
                             <div class="row g-3">
@@ -83,7 +93,7 @@
                         <!-- Price Breakdown -->
                         <div class="card border mb-4">
                             <div class="card-body p-3">
-                                <h6 class="fw-bold mb-3 text-secondary">CHI TIẾT CƯỚC PHÍ (TÍNH THEO STRATEGY PATTERN)</h6>
+                                <h6 class="fw-bold mb-3 text-secondary">CHI TIẾT CƯỚC PHÍ</h6>
                                 <div class="d-flex justify-content-between mb-2 small">
                                     <span>Giá vé gốc:</span>
                                     <span class="fw-semibold" th:text="${#numbers.formatDecimal(booking.basePrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></span>

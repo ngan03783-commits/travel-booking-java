@@ -6,6 +6,7 @@
 INSERT INTO dbo.users (username, password, full_name, email, phone, role, enabled, created_at)
 VALUES 
     ('admin', '$2a$10$EBLzqNptyYvcLn/VWDCVaUBjAkHOT0tOTDKBBehQ19B44F6bV7/Xy', N'Quản Trị Viên Hệ Thống', 'admin@travel.com', '0901234567', 'ROLE_ADMIN', 1, CURRENT_TIMESTAMP),
+    ('staff', '$2a$10$EBLzqNptyYvcLn/VWDCVaUBjAkHOT0tOTDKBBehQ19B44F6bV7/Xy', N'Nhân Viên Quầy Vé - Soát Vé', 'staff@travel.com', '0912345678', 'ROLE_STAFF', 1, CURRENT_TIMESTAMP),
     ('user', '$2a$10$EBLzqNptyYvcLn/VWDCVaUBjAkHOT0tOTDKBBehQ19B44F6bV7/Xy', N'Khách Hàng Nguyễn Văn An', 'user@travel.com', '0934567890', 'ROLE_USER', 1, CURRENT_TIMESTAMP),
     ('nganthi', '$2a$10$EBLzqNptyYvcLn/VWDCVaUBjAkHOT0tOTDKBBehQ19B44F6bV7/Xy', N'Ngô Thị Ngân', 'ngan.ngo@hcmunre.edu.vn', '0945678165', 'ROLE_ADMIN', 1, CURRENT_TIMESTAMP),
     ('nhudang', '$2a$10$EBLzqNptyYvcLn/VWDCVaUBjAkHOT0tOTDKBBehQ19B44F6bV7/Xy', N'Đặng Khánh Nhu', 'nhu.dang@hcmunre.edu.vn', '0945678193', 'ROLE_ADMIN', 1, CURRENT_TIMESTAMP),

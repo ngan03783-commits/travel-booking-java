@@ -5,12 +5,12 @@
 <div th:fragment="content">
     <div class="container my-5">
         <div class="row justify-content-center">
-            <div class="col-md-6 col-lg-5">
+            <div class="col-md-7 col-lg-5">
                 <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
-                    <div class="bg-primary text-white text-center p-4">
+                    <div class="auth-card-header text-white text-center p-4">
                         <i class="bi bi-shield-lock-fill display-5 mb-2"></i>
-                        <h4 class="fw-bold mb-0">ĐĂNG NHẬP HỆ THỐNG</h4>
-                        <p class="text-white-50 small mb-0">Hệ thống Đặt Vé Du Lịch (Vé máy bay & Vé xe khách)</p>
+                        <h4 class="fw-bold mb-1">ĐĂNG NHẬP</h4>
+                        <p class="text-white-50 small mb-0">Quản lý vé đã đặt, quầy soát vé &amp; quản trị hệ thống</p>
                     </div>
 
                     <div class="card-body p-4 p-md-5">
@@ -26,14 +26,14 @@
                                 <label class="form-label fw-semibold">Tên đăng nhập</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-person"></i></span>
-                                    <input type="text" name="username" id="loginUsername" class="form-control form-control-lg" required autofocus placeholder="Nhập username...">
+                                    <input type="text" name="username" id="loginUsername" class="form-control" required autofocus placeholder="Nhập tên đăng nhập...">
                                 </div>
                             </div>
                             <div class="mb-3">
                                 <label class="form-label fw-semibold">Mật khẩu</label>
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-key"></i></span>
-                                    <input type="password" name="password" id="loginPassword" class="form-control form-control-lg" required placeholder="Nhập mật khẩu...">
+                                    <input type="password" name="password" id="loginPassword" class="form-control" required placeholder="Nhập mật khẩu...">
                                 </div>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-4">
@@ -50,81 +50,17 @@
                         <div class="text-center mt-4">
                             <span class="text-secondary small">Chưa có tài khoản?</span>
                             <a th:href="@{/register}" class="fw-semibold text-primary ms-1">Đăng ký ngay</a>
+                            <div class="mt-2">
+                                <a th:href="@{/}" class="small text-muted text-decoration-none">
+                                    <i class="bi bi-arrow-right-circle me-1"></i>Hoặc đặt vé nhanh không cần đăng nhập
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Fast Demo Login Helper Cards for Grading / Testing -->
-                <div class="card border-0 shadow-sm rounded-4 mt-4 bg-white p-3">
-                    <h6 class="fw-bold text-secondary mb-2 text-center">
-                        <i class="bi bi-lightning-charge-fill text-warning me-1"></i> Tài khoản mẫu thử nghiệm (2 Vai trò: USER & ADMIN)
-                    </h6>
-                    <div class="table-responsive">
-                        <table class="table table-sm table-bordered mb-0 small text-center align-middle">
-                            <thead class="table-light">
-                                <tr>
-                                    <th>Vai trò</th>
-                                    <th>Tên đăng nhập</th>
-                                    <th>Mật khẩu</th>
-                                    <th>Thao tác</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><span class="badge bg-danger">ADMIN</span></td>
-                                    <td><code>admin</code></td>
-                                    <td><code>admin123</code></td>
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-danger py-0" onclick="fillLogin('admin', 'admin123')">Điền</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><span class="badge bg-primary">USER</span></td>
-                                    <td><code>user</code></td>
-                                    <td><code>user123</code></td>
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-primary py-0" onclick="fillLogin('user', 'user123')">Điền</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><span class="badge bg-danger">ADMIN (Ngân)</span></td>
-                                    <td><code>nganthi</code></td>
-                                    <td><code>1350080165</code></td>
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-danger py-0" onclick="fillLogin('nganthi', '1350080165')">Điền</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><span class="badge bg-danger">ADMIN (Nhu)</span></td>
-                                    <td><code>nhudang</code></td>
-                                    <td><code>1350080193</code></td>
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-danger py-0" onclick="fillLogin('nhudang', '1350080193')">Điền</button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td><span class="badge bg-danger">ADMIN (Xuân)</span></td>
-                                    <td><code>xuanbui</code></td>
-                                    <td><code>1350080365</code></td>
-                                    <td>
-                                        <button class="btn btn-xs btn-outline-danger py-0" onclick="fillLogin('xuanbui', '1350080365')">Điền</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
             </div>
         </div>
     </div>
-
-    <script>
-        function fillLogin(u, p) {
-            document.getElementById('loginUsername').value = u;
-            document.getElementById('loginPassword').value = p;
-        }
-    </script>
 </div>
 </body>
 </html>

@@ -19,8 +19,8 @@ public class Booking {
     private String bookingCode;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user; // Khách hàng đặt vé
+    @JoinColumn(name = "user_id", nullable = true)
+    private User user; // Khách hàng đặt vé (null nếu khách vãng lai đặt không cần đăng nhập)
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
@@ -78,13 +78,21 @@ public class Booking {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private ReservationStatus status = ReservationStatus.CREATED; // CREATED, CONFIRMED, CANCELLED
+    private ReservationStatus status = ReservationStatus.CREATED; // CREATED, CONFIRMED, CHECKED_IN, CANCELLED, EXPIRED
 
     @Column(length = 30)
     private String paymentMethod = "VNPAY"; // VNPAY, MOMO, BANKING, CASH
 
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    private LocalDateTime expiresAt;    // Hạn giữ chỗ 15 phút (áp dụng cho trạng thái CREATED)
+    private LocalDateTime paidAt;       // Thời điểm thanh toán thành công
+    private LocalDateTime checkedInAt;  // Thời điểm làm thủ tục / lên xe
+    private LocalDateTime cancelledAt;  // Thời điểm hủy đơn
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal refundAmount = BigDecimal.ZERO; // Số tiền hoàn lại khi hủy vé
 
     @Column(length = 255)
     private String note;
@@ -274,6 +282,46 @@ public class Booking {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalDateTime getExpiresAt() {
+        return expiresAt;
+    }
+
+    public void setExpiresAt(LocalDateTime expiresAt) {
+        this.expiresAt = expiresAt;
+    }
+
+    public LocalDateTime getPaidAt() {
+        return paidAt;
+    }
+
+    public void setPaidAt(LocalDateTime paidAt) {
+        this.paidAt = paidAt;
+    }
+
+    public LocalDateTime getCheckedInAt() {
+        return checkedInAt;
+    }
+
+    public void setCheckedInAt(LocalDateTime checkedInAt) {
+        this.checkedInAt = checkedInAt;
+    }
+
+    public LocalDateTime getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(LocalDateTime cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public BigDecimal getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(BigDecimal refundAmount) {
+        this.refundAmount = refundAmount;
     }
 
     public String getNote() {

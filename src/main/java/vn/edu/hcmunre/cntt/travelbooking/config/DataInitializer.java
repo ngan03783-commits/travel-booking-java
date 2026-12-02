@@ -40,10 +40,11 @@ public class DataInitializer implements CommandLineRunner {
 
     private void seedUsersAndBookings() {
         // ==========================================
-        // 1. KHỞI TẠO BẢNG 1: USERS (Khách hàng & Quản trị)
-        // Phân quyền 2 vai trò: ROLE_USER và ROLE_ADMIN
+        // 1. KHỞI TẠO BẢNG 1: USERS (Khách hàng, Nhân viên quầy vé & Quản trị)
+        // Phân quyền 3 vai trò: ROLE_USER, ROLE_STAFF và ROLE_ADMIN
         // ==========================================
         User admin = new User("admin", passwordEncoder.encode("admin123"), "Quản Trị Viên Hệ Thống", "admin@travel.com", "0901234567", RoleType.ROLE_ADMIN);
+        User staff = new User("staff", passwordEncoder.encode("staff123"), "Nhân Viên Quầy Vé & Soát Vé", "staff@travel.com", "0912345678", RoleType.ROLE_STAFF);
         User user = new User("user", passwordEncoder.encode("user123"), "Khách Hàng Nguyễn Văn An", "user@travel.com", "0934567890", RoleType.ROLE_USER);
 
         // Tài khoản nhóm sinh viên thực hiện đồ án
@@ -52,6 +53,7 @@ public class DataInitializer implements CommandLineRunner {
         User xuan = new User("xuanbui", passwordEncoder.encode("1350080365"), "Bùi Thị Thanh Xuân", "xuan.bui@hcmunre.edu.vn", "0945678365", RoleType.ROLE_ADMIN);
 
         userRepository.save(admin);
+        userRepository.save(staff);
         userRepository.save(user);
         userRepository.save(ngan);
         userRepository.save(nhu);
@@ -86,6 +88,7 @@ public class DataInitializer implements CommandLineRunner {
         air1.setPaymentMethod("VNPAY");
         air1.setNote("Vé đã thanh toán thành công qua VNPAY, đã xuất vé điện tử");
         air1.setCreatedAt(now.minusHours(3));
+        air1.setPaidAt(now.minusHours(3).plusMinutes(2));
         bookingRepository.save(air1);
 
         // Đơn 2: Vé xe khách Phương Trang (SGN -> Đà Lạt) - Đang giữ chỗ
@@ -111,7 +114,8 @@ public class DataInitializer implements CommandLineRunner {
         bus1.setStatus(ReservationStatus.CREATED);
         bus1.setPaymentMethod("VNPAY");
         bus1.setNote("Đang giữ chỗ 15 phút, chờ thanh toán trực tuyến");
-        bus1.setCreatedAt(now.minusMinutes(10));
+        bus1.setCreatedAt(now.minusMinutes(5));
+        bus1.setExpiresAt(now.plusMinutes(10));
         bookingRepository.save(bus1);
 
         // Đơn 3: Vé máy bay Vietjet Air (HAN -> DAD) - Đã xác nhận

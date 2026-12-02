@@ -35,6 +35,11 @@ public class AirTicketStrategy implements TicketBookingStrategy {
         if (idCard == null || idCard.trim().length() < 8) {
             throw new IllegalArgumentException("Hành khách đi máy bay bắt buộc phải có số CCCD hoặc Hộ chiếu hợp lệ.");
         }
+
+        // Rule 3: Departure time must be in the future
+        if (request.getDepartureTime() == null || !request.getDepartureTime().isAfter(java.time.LocalDateTime.now())) {
+            throw new IllegalArgumentException("Giờ khởi hành chuyến bay phải ở trong tương lai.");
+        }
     }
 
     @Override

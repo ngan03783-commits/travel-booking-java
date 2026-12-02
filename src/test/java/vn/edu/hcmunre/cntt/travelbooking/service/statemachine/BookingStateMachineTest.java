@@ -82,4 +82,13 @@ class BookingStateMachineTest {
         booking.setStatus(ReservationStatus.CANCELLED);
         assertThrows(IllegalStateException.class, () -> stateMachine.cancel(booking, "Hủy lần 2"));
     }
+
+    @Test
+    @DisplayName("Chuyển trạng thái: CONFIRMED -> CHECKED_IN khi nhân viên soát vé")
+    void testCheckInBookingSuccess() {
+        booking.setStatus(ReservationStatus.CONFIRMED);
+        Booking checkedIn = stateMachine.checkIn(booking);
+        assertEquals(ReservationStatus.CHECKED_IN, checkedIn.getStatus());
+        assertNotNull(checkedIn.getCheckedInAt());
+    }
 }
