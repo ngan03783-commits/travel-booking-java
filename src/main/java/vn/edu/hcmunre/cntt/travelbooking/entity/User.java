@@ -30,7 +30,7 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
-    private RoleType role = RoleType.ROLE_USER;
+    private RoleType role = RoleType.ROLE_TRAVELER;
 
     @Column(nullable = false)
     private boolean enabled = true;

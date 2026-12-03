@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Đặt Lịch Hẹn Tư Vấn', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+        <div class="row g-4">
+            <!-- Left Info Column -->
+            <div class="col-lg-4">
+                <div class="card-ticket p-4 h-100">
+                    <h5 class="fw-bold text-dark mb-2"><i class="bi bi-calendar-check text-primary me-2" aria-hidden="true"></i>Quy Định Đặt Lịch Hẹn</h5>
+                    <p class="small text-secondary">
+                        Dành cho khách hàng hoặc đại lý cần tư vấn đặt vé đoàn, đổi/hoàn vé máy bay hoặc hợp tác tuyến xe khách liên tỉnh.
+                    </p>
+                    <ul class="list-unstyled small text-secondary mb-3">
+                        <li class="mb-2"><i class="bi bi-clock-fill text-primary me-2"></i>Giờ làm việc: <strong>Thứ 2 – Thứ 7</strong> (Nghỉ Chủ Nhật).</li>
+                        <li class="mb-2"><i class="bi bi-people-fill text-success me-2"></i>Giới hạn tối đa <strong th:text="${maxPerSlot}">3</strong> lượt hẹn / khung giờ / văn phòng.</li>
+                        <li class="mb-2"><i class="bi bi-person-check-fill text-warning me-2"></i>Hệ thống tự động kiểm tra lịch trống của tư vấn viên trước khi xác nhận.</li>
+                        <li class="mb-0"><i class="bi bi-qr-code text-dark me-2"></i>Cấp mã số hẹn <code>APT-...</code> và mã QR check-in ngay tại văn phòng.</li>
+                    </ul>
+                    <div class="mt-auto pt-3 border-top">
+                        <a th:href="@{/appointments/my}" class="btn btn-outline-primary btn-sm w-100">
+                            <i class="bi bi-list-check me-1"></i> Xem lịch hẹn của tôi
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Form Column -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+                    <h4 class="fw-bold mb-1 text-primary"><i class="bi bi-calendar2-plus me-2"></i>Đăng Ký Lịch Hẹn Tư Vấn</h4>
+                    <p class="text-secondary small mb-4">Vui lòng chọn văn phòng, ngày giờ và chuyên viên tư vấn phù hợp.</p>
+
+                    <form th:action="@{/appointments/schedule}" th:object="${appointmentRequest}" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Họ và tên <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{customerName}" placeholder="Nhập họ tên...">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('customerName')}" th:errors="*{customerName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Số điện thoại <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" th:field="*{customerPhone}" placeholder="09xx xxx xxx">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('customerPhone')}" th:errors="*{customerPhone}"></div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Email nhận thông báo</label>
+                            <input type="email" class="form-control" th:field="*{customerEmail}" placeholder="email@example.com">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('customerEmail')}" th:errors="*{customerEmail}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Loại phương tiện cần tư vấn <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{transportType}">
+                                <option th:each="t : ${transportTypes}" th:value="${t}" th:text="${t.displayName}"></option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Văn phòng tiếp đón <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{officeBranch}">
+                                <option th:each="b : ${officeBranches}" th:value="${b}" th:text="${b}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('officeBranch')}" th:errors="*{officeBranch}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Tư vấn viên</label>
+                            <select class="form-select" th:field="*{consultantName}">
+                                <option value="AUTO">Tự động phân công tư vấn viên rảnh</option>
+                                <option th:each="c : ${consultants}" th:value="${c}" th:text="${c}"></option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Ngày hẹn (Thứ 2 – Thứ 7) <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" th:field="*{appointmentDate}">
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('appointmentDate')}" th:errors="*{appointmentDate}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold small">Khung giờ hẹn <span class="text-danger">*</span></label>
+                            <select class="form-select" th:field="*{timeSlot}">
+                                <option th:each="slot : ${timeSlots}" th:value="${slot}" th:text="${slot}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('timeSlot')}" th:errors="*{timeSlot}"></div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-semibold small">Nội dung cần tư vấn <span class="text-danger">*</span></label>
+                            <textarea class="form-control" rows="3" th:field="*{topic}" placeholder="Ví dụ: Tư vấn đặt vé máy bay đoàn, đổi lịch bay, hoặc hợp đồng đại lý xe khách..."></textarea>
+                            <div class="text-danger small mt-1" th:if="${#fields.hasErrors('topic')}" th:errors="*{topic}"></div>
+                        </div>
+
+                        <div class="col-12 d-flex justify-content-end gap-2 pt-2">
+                            <a th:href="@{/}" class="btn btn-outline-secondary">Hủy bỏ</a>
+                            <button type="submit" class="btn btn-primary fw-bold px-4">
+                                <i class="bi bi-calendar-check me-1"></i> Xác Nhận Đặt Lịch Hẹn
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

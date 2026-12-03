@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/main :: layout('Quản Lý Lịch Hẹn Tư Vấn', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-calendar2-check text-primary me-2"></i>Quản Lý Lịch Hẹn Tư Vấn</h3>
+                <p class="text-secondary small mb-0">Thông báo lịch hẹn cho Internal Staff (Điều hành viên / Đại lý / Quản trị viên).</p>
+            </div>
+            <a th:href="@{/admin/dashboard}" sec:authorize="hasAnyAuthority('ROLE_OPERATOR', 'ROLE_ADMIN')" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+            </a>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">CHỜ XÁC NHẬN (PENDING)</div>
+                    <h3 class="fw-bold mb-0 text-warning-emphasis tabular-nums" th:text="${pendingCount}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">ĐÃ XÁC NHẬN (CONFIRMED)</div>
+                    <h3 class="fw-bold mb-0 text-success tabular-nums" th:text="${confirmedCount}">0</h3>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">ĐÃ HOÀN THÀNH (COMPLETED)</div>
+                    <h3 class="fw-bold mb-0 text-primary tabular-nums" th:text="${completedCount}">0</h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="tp-surface-card overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tp-table">
+                    <thead>
+                    <tr>
+                        <th>MÃ HẸN</th>
+                        <th>KHÁCH HÀNG / ĐẠI LÝ</th>
+                        <th>VĂN PHÒNG &amp; TƯ VẤN VIÊN</th>
+                        <th>NGÀY &amp; GIỜ</th>
+                        <th>NỘI DUNG</th>
+                        <th>TRẠNG THÁI</th>
+                        <th sec:authorize="hasAnyAuthority('ROLE_OPERATOR', 'ROLE_ADMIN')" class="text-end">XỬ LÝ LỊCH HẸN</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="a : ${appointments}">
+                        <td><strong class="font-monospace text-primary" th:text="${a.appointmentCode}"></strong></td>
+                        <td>
+                            <div class="fw-bold small" th:text="${a.customerName}"></div>
+                            <div class="small text-muted" th:text="${a.customerPhone}"></div>
+                        </td>
+                        <td>
+                            <div class="small fw-semibold" th:text="${a.officeBranch}"></div>
+                            <div class="small text-muted" th:text="${a.consultantName}"></div>
+                        </td>
+                        <td>
+                            <div class="small fw-bold" th:text="${#temporals.format(a.appointmentDate, 'dd/MM/yyyy')}"></div>
+                            <span class="badge bg-light text-dark border" th:text="${a.timeSlot}"></span>
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary-subtle text-dark mb-1" th:text="${a.transportType.displayName}"></span>
+                            <div class="small text-secondary" th:text="${a.topic}"></div>
+                        </td>
+                        <td>
+                            <span th:class="${a.status.badgeClass}" th:text="${a.status.displayName}"></span>
+                            <div class="small text-muted mt-1" th:if="${a.staffNote}" th:text="${a.staffNote}"></div>
+                        </td>
+                        <td sec:authorize="hasAnyAuthority('ROLE_OPERATOR', 'ROLE_ADMIN')" class="text-end">
+                            <div th:if="${a.status.name() == 'PENDING' or a.status.name() == 'CONFIRMED'}" class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                <form th:if="${a.status.name() == 'PENDING'}"
+                                      th:action="@{/appointments/manage/{id}/status(id=${a.id})}" method="post" class="d-inline-flex gap-1">
+                                    <input type="hidden" name="status" value="CONFIRMED">
+                                    <input type="text" name="staffNote" class="form-control form-control-sm" style="width: 130px;" placeholder="Ghi chú...">
+                                    <button type="submit" class="btn btn-success btn-sm">Xác nhận</button>
+                                </form>
+                                <form th:if="${a.status.name() == 'CONFIRMED'}"
+                                      th:action="@{/appointments/manage/{id}/status(id=${a.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="status" value="COMPLETED">
+                                    <button type="submit" class="btn btn-info btn-sm text-dark fw-semibold">Hoàn thành</button>
+                                </form>
+                                <form th:action="@{/appointments/manage/{id}/status(id=${a.id})}" method="post" class="d-inline">
+                                    <input type="hidden" name="status" value="CANCELLED">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">Hủy</button>
+                                </form>
+                            </div>
+                            <span th:if="${a.status.name() == 'COMPLETED' or a.status.name() == 'CANCELLED'}" class="small text-muted">Đã đóng</span>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

@@ -3,6 +3,7 @@ package vn.edu.hcmunre.cntt.travelbooking.controller;
 import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -11,12 +12,14 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.view.RedirectView;
 import vn.edu.hcmunre.cntt.travelbooking.constant.RoleType;
 import vn.edu.hcmunre.cntt.travelbooking.constant.TransportType;
 import vn.edu.hcmunre.cntt.travelbooking.dto.BookingRequestDTO;
 import vn.edu.hcmunre.cntt.travelbooking.entity.Booking;
 import vn.edu.hcmunre.cntt.travelbooking.entity.User;
 import vn.edu.hcmunre.cntt.travelbooking.service.BookingService;
+import vn.edu.hcmunre.cntt.travelbooking.service.PaymentService;
 import vn.edu.hcmunre.cntt.travelbooking.service.QrCodeService;
 import vn.edu.hcmunre.cntt.travelbooking.service.ScheduleCatalogService;
 import vn.edu.hcmunre.cntt.travelbooking.service.UserService;
@@ -34,16 +37,19 @@ public class BookingController {
     private static final String GUEST_BOOKINGS_SESSION_KEY = "GUEST_BOOKING_IDS";
 
     private final BookingService bookingService;
+    private final PaymentService paymentService;
     private final UserService userService;
     private final ScheduleCatalogService scheduleCatalogService;
     private final QrCodeService qrCodeService;
 
     @Autowired
     public BookingController(BookingService bookingService,
+                             PaymentService paymentService,
                              UserService userService,
                              ScheduleCatalogService scheduleCatalogService,
                              QrCodeService qrCodeService) {
         this.bookingService = bookingService;
+        this.paymentService = paymentService;
         this.userService = userService;
         this.scheduleCatalogService = scheduleCatalogService;
         this.qrCodeService = qrCodeService;
@@ -78,6 +84,9 @@ public class BookingController {
         }
 
         prefillUser(dto, userDetails);
+        if (dto.getDepartureTime() != null) {
+            dto.setReturnTime(dto.getDepartureTime().plusDays(2));
+        }
         List<String> occupiedSeats = bookingService.getOccupiedSeats(
                 TransportType.AIR, dto.getVehicleName(), dto.getDepartureLocation(),
                 dto.getArrivalLocation(), dto.getDepartureTime()
@@ -123,6 +132,9 @@ public class BookingController {
         }
 
         prefillUser(dto, userDetails);
+        if (dto.getDepartureTime() != null) {
+            dto.setReturnTime(dto.getDepartureTime().plusDays(2));
+        }
         List<String> occupiedSeats = bookingService.getOccupiedSeats(
                 TransportType.BUS, dto.getVehicleName(), dto.getDepartureLocation(),
                 dto.getArrivalLocation(), dto.getDepartureTime()
@@ -136,10 +148,10 @@ public class BookingController {
     }
 
     /**
-     * Tiếp nhận Form & Mô hình PRG (POST / Redirect / GET)
+     * Tiếp nhận Form & Mô hình PRG (POST / HTTP 303 Redirect / GET)
      */
-    @PostMapping("/bookings/book")
-    public String processBooking(@Valid @ModelAttribute("bookingRequest") BookingRequestDTO requestDTO,
+    @PostMapping({"/bookings/book", "/reservations/book"})
+    public Object processBooking(@Valid @ModelAttribute("bookingRequest") BookingRequestDTO requestDTO,
                                  BindingResult bindingResult,
                                  @AuthenticationPrincipal UserDetails userDetails,
                                  HttpSession session,
@@ -160,7 +172,9 @@ public class BookingController {
 
             redirectAttributes.addFlashAttribute("successMessage",
                     "Giữ chỗ thành công trong 15 phút! Mã đặt vé: " + booking.getBookingCode());
-            return "redirect:/bookings/" + booking.getId() + "/payment";
+            RedirectView redirect = new RedirectView("/reservations/" + booking.getId() + "/payment-step", true);
+            redirect.setStatusCode(HttpStatus.SEE_OTHER);
+            return redirect;
 
         } catch (IllegalArgumentException | IllegalStateException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
@@ -169,7 +183,7 @@ public class BookingController {
         }
     }
 
-    @GetMapping("/bookings/{id}/payment")
+    @GetMapping({"/bookings/{id}/payment", "/reservations/{id}/payment-step"})
     public String paymentStep(@PathVariable("id") Long id,
                               @AuthenticationPrincipal UserDetails userDetails,
                               HttpSession session,
@@ -187,29 +201,7 @@ public class BookingController {
         return "booking/payment";
     }
 
-    @PostMapping("/bookings/{id}/pay")
-    public String processPayment(@PathVariable("id") Long id,
-                                 @RequestParam(value = "paymentMethod", defaultValue = "VNPAY") String paymentMethod,
-                                 @AuthenticationPrincipal UserDetails userDetails,
-                                 HttpSession session,
-                                 RedirectAttributes redirectAttributes) {
-        try {
-            Booking existing = bookingService.getBookingById(id);
-            enforceBookingAccess(existing, userDetails, session);
-            User user = userDetails != null ? userService.findByUsername(userDetails.getUsername()) : null;
-            Booking booking = bookingService.payBooking(id, paymentMethod, user);
-
-            redirectAttributes.addFlashAttribute("successMessage",
-                    "Thanh toán thành công qua " + paymentMethod + "! Vé điện tử đã được phát hành.");
-            return "redirect:/bookings/" + booking.getId() + "/e-ticket";
-
-        } catch (Exception ex) {
-            redirectAttributes.addFlashAttribute("errorMessage", "Lỗi thanh toán: " + ex.getMessage());
-            return "redirect:/bookings/" + id + "/payment";
-        }
-    }
-
-    @GetMapping("/bookings/{id}/e-ticket")
+    @GetMapping({"/bookings/{id}/e-ticket", "/reservations/{id}/e-ticket"})
     public String viewETicket(@PathVariable("id") Long id,
                               @AuthenticationPrincipal UserDetails userDetails,
                               HttpSession session,
@@ -217,6 +209,7 @@ public class BookingController {
         Booking booking = bookingService.getBookingById(id);
         enforceBookingAccess(booking, userDetails, session);
         model.addAttribute("booking", booking);
+        model.addAttribute("transactions", paymentService.getTransactionsByBooking(booking));
         model.addAttribute("qrSvg", qrCodeService.generateTicketQrSvg(booking, 150));
         return "booking/e-ticket";
     }
@@ -228,11 +221,11 @@ public class BookingController {
         return "booking/history";
     }
 
-    @PostMapping("/bookings/{id}/cancel")
-    public String cancelBooking(@PathVariable("id") Long id,
-                                @RequestParam(value = "reason", required = false) String reason,
-                                @AuthenticationPrincipal UserDetails userDetails,
-                                RedirectAttributes redirectAttributes) {
+    @PostMapping({"/bookings/{id}/cancel", "/reservations/{id}/cancel"})
+    public RedirectView cancelBooking(@PathVariable("id") Long id,
+                                      @RequestParam(value = "reason", required = false) String reason,
+                                      @AuthenticationPrincipal UserDetails userDetails,
+                                      RedirectAttributes redirectAttributes) {
         try {
             User user = userService.findByUsername(userDetails.getUsername());
             bookingService.cancelBooking(id, user, reason);
@@ -240,7 +233,9 @@ public class BookingController {
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể hủy: " + ex.getMessage());
         }
-        return "redirect:/my-bookings";
+        RedirectView redirect = new RedirectView("/my-bookings", true);
+        redirect.setStatusCode(HttpStatus.SEE_OTHER);
+        return redirect;
     }
 
     private void prefillUser(BookingRequestDTO dto, UserDetails userDetails) {
@@ -279,7 +274,7 @@ public class BookingController {
     private void enforceBookingAccess(Booking booking, UserDetails userDetails, HttpSession session) {
         if (userDetails != null) {
             User current = userService.findByUsername(userDetails.getUsername());
-            boolean isPrivileged = current != null && (current.getRole() == RoleType.ROLE_ADMIN || current.getRole() == RoleType.ROLE_STAFF);
+            boolean isPrivileged = current != null && current.getRole().isInternalStaff();
             if (isPrivileged) return;
             if (booking.getUser() != null && current != null && booking.getUser().getId().equals(current.getId())) return;
         }

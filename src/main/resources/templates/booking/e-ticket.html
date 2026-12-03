@@ -8,16 +8,16 @@
         <!-- Progress Steps -->
         <div class="row justify-content-center mb-4 d-print-none">
             <div class="col-md-8">
-                <div class="d-flex justify-content-between text-center position-relative">
-                    <div class="position-relative z-1 text-success">
-                        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;"><i class="bi bi-check"></i></div>
-                        <div class="small fw-bold mt-1">Thông tin vé & Hành khách</div>
+                <div class="tp-stepper">
+                    <div class="tp-step-item text-success">
+                        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;"><i class="bi bi-check" aria-hidden="true"></i></div>
+                        <div class="small fw-bold mt-1">Thông tin vé &amp; Hành khách</div>
                     </div>
-                    <div class="position-relative z-1 text-success">
-                        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;"><i class="bi bi-check"></i></div>
+                    <div class="tp-step-item text-success">
+                        <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;"><i class="bi bi-check" aria-hidden="true"></i></div>
                         <div class="small fw-bold mt-1">Thanh toán trực tuyến</div>
                     </div>
-                    <div class="position-relative z-1 text-primary">
+                    <div class="tp-step-item text-primary">
                         <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center fw-bold" style="width: 38px; height: 38px;">3</div>
                         <div class="small fw-bold mt-1">Vé điện tử (E-Ticket)</div>
                     </div>
@@ -25,17 +25,22 @@
             </div>
         </div>
 
-        <!-- E-Ticket Card -->
+        <!-- E-Ticket Card (Boarding Pass Aesthetic) -->
         <div class="row justify-content-center">
             <div class="col-md-8">
-                <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                <div class="e-ticket-card">
+                    <div class="ticket-notch-left d-none d-md-block"></div>
+                    <div class="ticket-notch-right d-none d-md-block"></div>
                     <!-- Ticket Header Banner -->
-                    <div th:class="${booking.transportType.name() == 'AIR' ? 'bg-primary text-white p-4' : 'bg-warning text-dark p-4'}">
+                    <div th:class="${booking.transportType.name() == 'AIR' ? 'ticket-header-air' : 'ticket-header-bus'}">
                         <div class="d-flex justify-content-between align-items-center">
                             <div>
                                 <span class="badge bg-dark text-white px-3 py-1 rounded-pill mb-2">
                                     <i th:class="${booking.transportType.name() == 'AIR' ? 'bi bi-airplane-fill me-1' : 'bi bi-bus-front-fill me-1'}"></i>
                                     <span th:text="${booking.transportType.name() == 'AIR' ? 'VÉ MÁY BAY ĐIỆN TỬ (AIR E-TICKET)' : 'VÉ XE KHÁCH ĐIỆN TỬ (BUS E-TICKET)'}"></span>
+                                </span>
+                                <span th:if="${booking.roundTrip}" class="badge bg-success text-white px-3 py-1 rounded-pill mb-2 ms-1">
+                                    <i class="bi bi-arrow-left-right me-1"></i> KHỨ HỒI (2 CHIỀU)
                                 </span>
                                 <h3 class="fw-bold mb-0" th:text="${booking.vehicleName}"></h3>
                             </div>
@@ -80,12 +85,27 @@
                                     <strong class="text-dark fs-6" th:text="${booking.seatClass}"></strong>
                                 </div>
                             </div>
+                            <div class="row text-center small text-secondary mt-3 pt-3 border-top" th:if="${booking.roundTrip}">
+                                <div class="col-12 mb-1 fw-bold text-primary">
+                                    <i class="bi bi-arrow-return-left me-1"></i>CHẶNG VỀ:
+                                    <span th:text="${booking.arrivalLocation} + ' ➔ ' + ${booking.departureLocation}"></span>
+                                </div>
+                                <div class="col-6">
+                                    <span>Giờ khởi hành về:</span><br>
+                                    <strong class="text-dark fs-6" th:text="${#temporals.format(booking.returnTime, 'dd/MM/yyyy HH:mm')}"></strong>
+                                </div>
+                                <div class="col-6">
+                                    <span>Ghế chặng về:</span><br>
+                                    <strong class="text-danger fs-5 font-monospace" th:text="${booking.returnSeatCode}"></strong>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Passenger & Security Details -->
+                        <div class="ticket-perforation"></div>
                         <div class="row g-4 align-items-center mb-4">
                             <div class="col-md-8">
-                                <h6 class="fw-bold text-secondary mb-3">CHI TIẾT HÀNH KHÁCH & VÉ</h6>
+                                <h5 class="h6 fw-bold text-secondary mb-3">CHI TIẾT HÀNH KHÁCH &amp; VÉ</h5>
                                 <table class="table table-sm table-borderless small mb-0">
                                     <tr>
                                         <td class="text-secondary" style="width: 140px;">Họ tên hành khách:</td>
@@ -112,6 +132,10 @@
                                     <tr>
                                         <td class="text-secondary">Phương thức thanh toán:</td>
                                         <td><span class="badge bg-light text-dark border font-monospace" th:text="${booking.paymentMethod}"></span></td>
+                                    </tr>
+                                    <tr th:if="${transactions != null and !#lists.isEmpty(transactions)}">
+                                        <td class="text-secondary">Mã giao dịch (TransDetail):</td>
+                                        <td><code class="text-success fw-bold" th:text="${transactions[0].transactionCode}"></code></td>
                                     </tr>
                                     <tr>
                                         <td class="text-secondary">Tổng tiền:</td>

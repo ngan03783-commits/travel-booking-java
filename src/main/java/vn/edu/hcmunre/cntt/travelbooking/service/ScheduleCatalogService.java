@@ -2,25 +2,28 @@ package vn.edu.hcmunre.cntt.travelbooking.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vn.edu.hcmunre.cntt.travelbooking.constant.ReservationStatus;
 import vn.edu.hcmunre.cntt.travelbooking.constant.TransportType;
+import vn.edu.hcmunre.cntt.travelbooking.dto.TicketFormDTO;
+import vn.edu.hcmunre.cntt.travelbooking.entity.Ticket;
 import vn.edu.hcmunre.cntt.travelbooking.repository.BookingRepository;
+import vn.edu.hcmunre.cntt.travelbooking.repository.TicketRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Danh mục lịch trình chuyến bay & chuyến xe thực tế để khách tìm kiếm, lọc theo tuyến/ngày
- * và kiểm tra số ghế trống theo thời gian thực từ bảng bookings.
+ * Danh mục kho vé & lịch trình chuyến bay / xe khách đọc từ bảng tickets (SQL Server / H2),
+ * kết hợp tính số ghế trống theo thời gian thực và quản lý xuất/hoàn ghế.
  */
 @Service
 public class ScheduleCatalogService {
 
     public static class TripOption {
+        private final Long ticketId;
         private final String tripId;
         private final TransportType transportType;
         private final String vehicleName;
@@ -35,11 +38,14 @@ public class ScheduleCatalogService {
         private final String dropoffPoint;
         private final int totalSeats;
         private int availableSeats;
+        private final String statusNote;
 
-        public TripOption(String tripId, TransportType transportType, String vehicleName, String operatorCode,
-                          String departureLocation, String arrivalLocation, LocalDateTime departureTime,
-                          String durationText, String seatClass, BigDecimal basePrice,
-                          String pickupPoint, String dropoffPoint, int totalSeats) {
+        public TripOption(Long ticketId, String tripId, TransportType transportType, String vehicleName,
+                          String operatorCode, String departureLocation, String arrivalLocation,
+                          LocalDateTime departureTime, String durationText, String seatClass,
+                          BigDecimal basePrice, String pickupPoint, String dropoffPoint,
+                          int totalSeats, int availableSeats, String statusNote) {
+            this.ticketId = ticketId;
             this.tripId = tripId;
             this.transportType = transportType;
             this.vehicleName = vehicleName;
@@ -53,9 +59,11 @@ public class ScheduleCatalogService {
             this.pickupPoint = pickupPoint;
             this.dropoffPoint = dropoffPoint;
             this.totalSeats = totalSeats;
-            this.availableSeats = totalSeats;
+            this.availableSeats = availableSeats;
+            this.statusNote = statusNote;
         }
 
+        public Long getTicketId() { return ticketId; }
         public String getTripId() { return tripId; }
         public TransportType getTransportType() { return transportType; }
         public String getVehicleName() { return vehicleName; }
@@ -71,74 +79,35 @@ public class ScheduleCatalogService {
         public int getTotalSeats() { return totalSeats; }
         public int getAvailableSeats() { return availableSeats; }
         public void setAvailableSeats(int availableSeats) { this.availableSeats = availableSeats; }
+        public String getStatusNote() { return statusNote; }
     }
 
+    private final TicketRepository ticketRepository;
     private final BookingRepository bookingRepository;
 
     @Autowired
-    public ScheduleCatalogService(BookingRepository bookingRepository) {
+    public ScheduleCatalogService(TicketRepository ticketRepository, BookingRepository bookingRepository) {
+        this.ticketRepository = ticketRepository;
         this.bookingRepository = bookingRepository;
     }
 
     public List<TripOption> getAllUpcomingTrips() {
-        LocalDate today = LocalDate.now();
-        List<TripOption> list = new ArrayList<>();
-
-        // --- CÁC CHUYẾN BAY NỘI ĐỊA ---
-        list.add(new TripOption("VN210", TransportType.AIR, "Vietnam Airlines (Boeing 787-9 Dreamliner)", "VN",
-                "TP. Hồ Chí Minh (SGN)", "Hà Nội (HAN)",
-                LocalDateTime.of(today.plusDays(2), LocalTime.of(8, 0)),
-                "2g 05p", "Economy Flex", new BigDecimal("1850000"), null, null, 24));
-
-        list.add(new TripOption("VJ152", TransportType.AIR, "Vietjet Air (Airbus A321neo)", "VJ",
-                "TP. Hồ Chí Minh (SGN)", "Đà Nẵng (DAD)",
-                LocalDateTime.of(today.plusDays(1), LocalTime.of(10, 30)),
-                "1g 20p", "Eco Standard", new BigDecimal("980000"), null, null, 24));
-
-        list.add(new TripOption("QH242", TransportType.AIR, "Bamboo Airways (Airbus A320neo)", "QH",
-                "Hà Nội (HAN)", "TP. Hồ Chí Minh (SGN)",
-                LocalDateTime.of(today.plusDays(2), LocalTime.of(14, 15)),
-                "2g 10p", "Economy Smart", new BigDecimal("1620000"), null, null, 24));
-
-        list.add(new TripOption("VN1264", TransportType.AIR, "Vietnam Airlines (Airbus A321)", "VN",
-                "TP. Hồ Chí Minh (SGN)", "Phú Quốc (PQC)",
-                LocalDateTime.of(today.plusDays(3), LocalTime.of(9, 45)),
-                "1g 05p", "Business Flex", new BigDecimal("2450000"), null, null, 24));
-
-        // --- CÁC CHUYẾN XE KHÁCH LIÊN TỈNH ---
-        list.add(new TripOption("FUTA-DL01", TransportType.BUS, "Phương Trang FUTA Bus Lines (Limousine 34 Phòng)", "FUTA",
-                "TP. Hồ Chí Minh", "Đà Lạt",
-                LocalDateTime.of(today.plusDays(1), LocalTime.of(23, 0)),
-                "7g 00p", "Phòng VIP", new BigDecimal("310000"),
-                "Bến xe Miền Đông mới - Quầy 12", "Bến xe liên tỉnh Đà Lạt", 16));
-
-        list.add(new TripOption("TB-CT02", TransportType.BUS, "Thành Bưởi (Giường Nằm Cao Cấp 36 Chỗ)", "TB",
-                "TP. Hồ Chí Minh", "Cần Thơ",
-                LocalDateTime.of(today.plusDays(2), LocalTime.of(7, 30)),
-                "3g 30p", "Giường Nằm Tiêu Chuẩn", new BigDecimal("180000"),
-                "Bến xe Miền Tây - Cổng B2", "Bến xe 91B Cần Thơ", 16));
-
-        list.add(new TripOption("KS-NT03", TransportType.BUS, "Kumho Samco (Limousine Cabin Đôi 22 Phòng)", "KS",
-                "TP. Hồ Chí Minh", "Nha Trang",
-                LocalDateTime.of(today.plusDays(2), LocalTime.of(21, 30)),
-                "8g 00p", "Cabin VIP Đơn", new BigDecimal("420000"),
-                "292 Đinh Bộ Lĩnh, Bình Thạnh", "Bến xe phía Nam Nha Trang", 16));
-
-        list.add(new TripOption("FUTA-VT04", TransportType.BUS, "Phương Trang FUTA Bus Lines (Ghế Ngồi Limousine)", "FUTA",
-                "TP. Hồ Chí Minh", "Vũng Tàu",
-                LocalDateTime.of(today.plusDays(1), LocalTime.of(8, 30)),
-                "2g 15p", "Ghế Limousine", new BigDecimal("190000"),
-                "Bến xe Miền Đông mới", "Bến xe Vũng Tàu", 16));
-
-        for (TripOption t : list) {
+        List<Ticket> tickets = ticketRepository.findByActiveTrueOrderByDepartureTimeAsc();
+        return tickets.stream().map(t -> {
             List<String> occupied = bookingRepository.findOccupiedSeats(
                     t.getTransportType(), t.getVehicleName(),
                     t.getDepartureLocation(), t.getArrivalLocation(),
                     t.getDepartureTime(), ReservationStatus.ACTIVE
             );
-            t.setAvailableSeats(Math.max(0, t.getTotalSeats() - occupied.size()));
-        }
-        return list;
+            int realAvailable = Math.max(0, Math.min(t.getAvailableSeats(), t.getTotalSeats() - occupied.size()));
+            return new TripOption(
+                    t.getId(), t.getTripCode(), t.getTransportType(), t.getVehicleName(),
+                    t.getOperatorCode(), t.getDepartureLocation(), t.getArrivalLocation(),
+                    t.getDepartureTime(), t.getDurationText(), t.getSeatClass(),
+                    t.getBasePrice(), t.getPickupPoint(), t.getDropoffPoint(),
+                    t.getTotalSeats(), realAvailable, t.getStatusNote()
+            );
+        }).toList();
     }
 
     public List<TripOption> searchTrips(TransportType type, String departure, String arrival, LocalDate date) {
@@ -158,5 +127,105 @@ public class ScheduleCatalogService {
                 .filter(t -> t.getTripId().equalsIgnoreCase(tripId.trim()))
                 .findFirst()
                 .orElse(null);
+    }
+
+    private String normalizeLocationName(String raw) {
+        if (raw == null) return "";
+        return raw.replaceAll("\\s*\\([^)]*\\)", "").trim();
+    }
+
+    public List<String> getAvailableDepartureLocations() {
+        return getAllUpcomingTrips().stream()
+                .map(t -> normalizeLocationName(t.getDepartureLocation()))
+                .filter(s -> !s.isBlank())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    public List<String> getAvailableArrivalLocations() {
+        return getAllUpcomingTrips().stream()
+                .map(t -> normalizeLocationName(t.getArrivalLocation()))
+                .filter(s -> !s.isBlank())
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    public List<Ticket> getAllTickets() {
+        return ticketRepository.findAllByOrderByDepartureTimeAsc();
+    }
+
+    public Ticket getTicketById(Long id) {
+        return ticketRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy vé/chuyến ID: " + id));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Ticket saveTicket(TicketFormDTO dto) {
+        Ticket ticket;
+        if (dto.getId() != null) {
+            ticket = getTicketById(dto.getId());
+        } else {
+            if (ticketRepository.findByTripCodeIgnoreCase(dto.getTripCode().trim()).isPresent()) {
+                throw new IllegalArgumentException("Mã chuyến '" + dto.getTripCode().trim() + "' đã tồn tại trong kho vé.");
+            }
+            ticket = new Ticket();
+            ticket.setAvailableSeats(dto.getTotalSeats());
+        }
+
+        ticket.setTripCode(dto.getTripCode().trim().toUpperCase());
+        ticket.setTransportType(dto.getTransportType());
+        ticket.setVehicleName(dto.getVehicleName().trim());
+        ticket.setOperatorCode(dto.getOperatorCode() != null ? dto.getOperatorCode().trim().toUpperCase() : "");
+        ticket.setDepartureLocation(dto.getDepartureLocation().trim());
+        ticket.setArrivalLocation(dto.getArrivalLocation().trim());
+        ticket.setDepartureTime(dto.getDepartureTime());
+        ticket.setDurationText(dto.getDurationText() != null ? dto.getDurationText().trim() : "");
+        ticket.setSeatClass(dto.getSeatClass() != null ? dto.getSeatClass().trim() : "Tiêu chuẩn");
+        ticket.setBasePrice(dto.getBasePrice());
+        ticket.setPickupPoint(dto.getPickupPoint());
+        ticket.setDropoffPoint(dto.getDropoffPoint());
+        ticket.setTotalSeats(dto.getTotalSeats());
+        if (ticket.getAvailableSeats() > dto.getTotalSeats()) {
+            ticket.setAvailableSeats(dto.getTotalSeats());
+        }
+        if (dto.getStatusNote() != null && !dto.getStatusNote().isBlank()) {
+            ticket.setStatusNote(dto.getStatusNote().trim());
+        }
+        return ticketRepository.save(ticket);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void toggleActive(Long id) {
+        Ticket ticket = getTicketById(id);
+        ticket.setActive(!ticket.isActive());
+        ticket.setStatusNote(ticket.isActive() ? "Đang mở bán" : "Tạm ngưng bán");
+        ticketRepository.save(ticket);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void decrementSeat(Ticket ticket) {
+        if (ticket == null) return;
+        if (ticket.getAvailableSeats() <= 0) {
+            throw new IllegalStateException("Chuyến " + ticket.getTripCode() + " đã hết ghế trống.");
+        }
+        int next = ticket.getAvailableSeats() - 1;
+        ticket.setAvailableSeats(next);
+        if (next == 0) {
+            ticket.setStatusNote("ĐÃ XUẤT HẾT VÉ");
+        }
+        ticketRepository.save(ticket);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void releaseSeat(Ticket ticket) {
+        if (ticket == null) return;
+        int next = Math.min(ticket.getTotalSeats(), ticket.getAvailableSeats() + 1);
+        ticket.setAvailableSeats(next);
+        if (next > 0 && "ĐÃ XUẤT HẾT VÉ".equals(ticket.getStatusNote())) {
+            ticket.setStatusNote("Đang mở bán");
+        }
+        ticketRepository.save(ticket);
     }
 }

@@ -22,6 +22,10 @@ public class Booking {
     @JoinColumn(name = "user_id", nullable = true)
     private User user; // Khách hàng đặt vé (null nếu khách vãng lai đặt không cần đăng nhập)
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ticket_id", nullable = true)
+    private Ticket ticket; // Liên kết kho vé (tickets) nếu đặt từ danh mục hệ thống
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private TransportType transportType; // AIR: Vé máy bay | BUS: Vé xe khách
@@ -37,6 +41,14 @@ public class Booking {
 
     @Column(nullable = false)
     private LocalDateTime departureTime; // Thời gian khởi hành
+
+    @Column(nullable = false)
+    private boolean roundTrip = false; // false: Một chiều | true: Khứ hồi
+
+    private LocalDateTime returnTime; // Thời gian khởi hành chặng về (nếu khứ hồi)
+
+    @Column(length = 20)
+    private String returnSeatCode; // Mã ghế chặng về (nếu khứ hồi)
 
     @Column(length = 20)
     private String seatCode; // Mã ghế (18A, B04...)
@@ -124,6 +136,14 @@ public class Booking {
         this.user = user;
     }
 
+    public Ticket getTicket() {
+        return ticket;
+    }
+
+    public void setTicket(Ticket ticket) {
+        this.ticket = ticket;
+    }
+
     public TransportType getTransportType() {
         return transportType;
     }
@@ -162,6 +182,30 @@ public class Booking {
 
     public void setDepartureTime(LocalDateTime departureTime) {
         this.departureTime = departureTime;
+    }
+
+    public boolean isRoundTrip() {
+        return roundTrip;
+    }
+
+    public void setRoundTrip(boolean roundTrip) {
+        this.roundTrip = roundTrip;
+    }
+
+    public LocalDateTime getReturnTime() {
+        return returnTime;
+    }
+
+    public void setReturnTime(LocalDateTime returnTime) {
+        this.returnTime = returnTime;
+    }
+
+    public String getReturnSeatCode() {
+        return returnSeatCode;
+    }
+
+    public void setReturnSeatCode(String returnSeatCode) {
+        this.returnSeatCode = returnSeatCode;
     }
 
     public String getSeatCode() {

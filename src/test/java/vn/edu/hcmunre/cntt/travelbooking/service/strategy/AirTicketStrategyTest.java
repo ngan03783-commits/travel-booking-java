@@ -102,4 +102,59 @@ class AirTicketStrategyTest {
             airTicketStrategy.validateBooking(request);
         });
     }
+
+    @Test
+    @DisplayName("Validation: Từ chối đặt vé máy bay sát giờ khởi hành (< 2 tiếng)")
+    void testValidateTooCloseToDepartureThrowsException() {
+        BookingRequestDTO request = createSampleAirRequest("ADULT", 0);
+        request.setDepartureTime(LocalDateTime.now().plusMinutes(45));
+
+        assertThrows(IllegalArgumentException.class, () -> airTicketStrategy.validateBooking(request));
+    }
+
+    @Test
+    @DisplayName("Validation: Từ chối hành lý ký gửi vượt quá 40kg")
+    void testValidateExceedMaxBaggageThrowsException() {
+        BookingRequestDTO request = createSampleAirRequest("ADULT", 45);
+
+        assertThrows(IllegalArgumentException.class, () -> airTicketStrategy.validateBooking(request));
+    }
+
+    @Test
+    @DisplayName("Fare Rules & Delay Advisory: Kiểm tra tỷ lệ phí hủy theo hạng và cảnh báo khung giờ cao điểm")
+    void testFareRulesAndDelayAdvisory() {
+        assertEquals(new BigDecimal("0.10"), airTicketStrategy.getCancellationFeeRate("Business Flex"));
+        assertEquals(new BigDecimal("0.20"), airTicketStrategy.getCancellationFeeRate("Economy Flex"));
+        assertEquals(new BigDecimal("0.30"), airTicketStrategy.getCancellationFeeRate("Eco Standard"));
+
+        String peakAdvisory = airTicketStrategy.getDelayAdvisory(LocalDateTime.now().withHour(19).withMinute(0));
+        assertTrue(peakAdvisory.contains("Cảnh báo cao điểm"));
+    }
+
+    @Test
+    @DisplayName("Khứ hồi (Round-trip) ADULT: 2 chiều giảm 5% (1.900.000) + Thuế sân bay 2 chiều (240.000)")
+    void testCalculateFareRoundTrip() {
+        BookingRequestDTO request = createSampleAirRequest("ADULT", 0);
+        request.setRoundTrip(true);
+        request.setReturnTime(request.getDepartureTime().plusDays(3));
+
+        FareCalculationResult result = airTicketStrategy.calculateFare(request);
+        assertEquals(new BigDecimal("1900000"), result.getBasePrice());
+        assertEquals(new BigDecimal("240000"), result.getExtraFee());
+        assertEquals(new BigDecimal("2140000"), result.getTotalAmount());
+    }
+
+    @Test
+    @DisplayName("Validation khứ hồi: Từ chối nếu thiếu giờ về hoặc giờ về sớm hơn giờ đi + 4 tiếng")
+    void testValidateRoundTripInvalidReturnTime() {
+        BookingRequestDTO reqNoReturn = createSampleAirRequest("ADULT", 0);
+        reqNoReturn.setRoundTrip(true);
+        reqNoReturn.setReturnTime(null);
+        assertThrows(IllegalArgumentException.class, () -> airTicketStrategy.validateBooking(reqNoReturn));
+
+        BookingRequestDTO reqTooSoon = createSampleAirRequest("ADULT", 0);
+        reqTooSoon.setRoundTrip(true);
+        reqTooSoon.setReturnTime(reqTooSoon.getDepartureTime().plusHours(2));
+        assertThrows(IllegalArgumentException.class, () -> airTicketStrategy.validateBooking(reqTooSoon));
+    }
 }

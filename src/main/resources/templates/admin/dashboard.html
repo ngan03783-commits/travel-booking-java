@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/main :: layout('Bàn làm việc Quản trị', ~{::content})}">
 <body>
 <div th:fragment="content">
@@ -9,11 +10,14 @@
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
             <div>
                 <h3 class="fw-bold text-dark mb-0"><i class="bi bi-speedometer2 text-primary me-2"></i>Bàn Làm Việc Quản Trị Hệ Thống</h3>
-                <p class="text-secondary small mb-0">Kiến trúc 2 bảng: <strong>users</strong> (Khách hàng & Phân quyền) và <strong>bookings</strong> (Vé máy bay & Vé xe khách).</p>
+                <p class="text-secondary small mb-0">Kiến trúc 4 tầng · CSDL 5 bảng SQL Server: <strong>users</strong>, <strong>tickets</strong>, <strong>bookings</strong>, <strong>trans_details</strong>, <strong>appointments</strong>.</p>
             </div>
-            <div class="btn-group mt-3 mt-md-0">
-                <a th:href="@{/admin/bookings}" class="btn btn-outline-primary btn-sm"><i class="bi bi-ticket-perforated me-1"></i> Quản lý Đặt vé</a>
-                <a th:href="@{/admin/users}" class="btn btn-outline-danger btn-sm"><i class="bi bi-people me-1"></i> Quản lý Người dùng & RBAC</a>
+            <div class="btn-group mt-3 mt-md-0 flex-wrap">
+                <a th:href="@{/admin/tickets}" class="btn btn-outline-dark btn-sm"><i class="bi bi-box-seam me-1"></i> Kho vé</a>
+                <a th:href="@{/admin/bookings}" class="btn btn-outline-primary btn-sm"><i class="bi bi-ticket-perforated me-1"></i> Đặt vé</a>
+                <a th:href="@{/appointments/manage}" class="btn btn-outline-success btn-sm"><i class="bi bi-calendar2-check me-1"></i> Lịch hẹn</a>
+                <a th:href="@{/admin/reports}" class="btn btn-outline-info btn-sm"><i class="bi bi-graph-up-arrow me-1"></i> Báo cáo</a>
+                <a sec:authorize="hasAuthority('ROLE_ADMIN')" th:href="@{/admin/users}" class="btn btn-outline-danger btn-sm"><i class="bi bi-people me-1"></i> RBAC Users</a>
             </div>
         </div>
 
@@ -133,9 +137,7 @@
                             <td th:text="${#temporals.format(b.departureTime, 'dd/MM/yyyy HH:mm')}"></td>
                             <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(b.totalAmount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                             <td>
-                                <span th:if="${b.status.name() == 'CREATED'}" class="badge bg-warning text-dark">Giữ chỗ (Chờ TT)</span>
-                                <span th:if="${b.status.name() == 'CONFIRMED'}" class="badge bg-success">Đã xác nhận</span>
-                                <span th:if="${b.status.name() == 'CANCELLED'}" class="badge bg-secondary">Đã hủy</span>
+                                <span th:class="${b.status.badgeClass}" th:text="${b.status.displayName}"></span>
                             </td>
                             <td>
                                 <a th:href="@{'/bookings/' + ${b.id} + '/e-ticket'}" class="btn btn-sm btn-outline-info" title="Xem vé">

@@ -58,6 +58,10 @@ public class UserService implements UserDetailsService {
         return userRepository.findAllByOrderByCreatedAtDesc();
     }
 
+    public long countUsers() {
+        return userRepository.count();
+    }
+
     @Transactional
     public User registerUser(UserRegisterDTO dto) {
         if (userRepository.existsByUsername(dto.getUsername())) {
@@ -73,7 +77,7 @@ public class UserService implements UserDetailsService {
         user.setFullName(dto.getFullName().trim());
         user.setEmail(dto.getEmail());
         user.setPhone(dto.getPhone());
-        user.setRole(dto.getRole() != null ? dto.getRole() : RoleType.ROLE_USER);
+        user.setRole(dto.getRole() != null ? dto.getRole() : RoleType.ROLE_TRAVELER);
         user.setEnabled(true);
 
         return userRepository.save(user);

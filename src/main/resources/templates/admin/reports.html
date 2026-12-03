@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Báo Cáo Doanh Thu & Giao Dịch', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <div>
+                <h3 class="fw-bold mb-1"><i class="bi bi-graph-up-arrow text-success me-2"></i>Báo Cáo Doanh Thu &amp; Lịch Sử Giao Dịch</h3>
+                <p class="text-secondary small mb-0">Thống kê doanh thu theo loại phương tiện và nhật ký bảng <strong>trans_details</strong>.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a th:href="@{/admin/reports/export-csv}" class="btn btn-success fw-semibold">
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Xuất Báo Cáo CSV
+                </a>
+                <a th:href="@{/admin/dashboard}" class="btn btn-outline-secondary">
+                    <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                </a>
+            </div>
+        </div>
+
+        <!-- Revenue Summary Cards -->
+        <div class="row g-3 mb-4">
+            <div class="col-md-3">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">TỔNG DOANH THU</div>
+                    <h4 class="fw-bold text-primary mb-0 tabular-nums" th:text="${#numbers.formatDecimal(totalRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">DOANH THU VÉ MÁY BAY</div>
+                    <h4 class="fw-bold text-info-emphasis mb-0 tabular-nums" th:text="${#numbers.formatDecimal(airRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">DOANH THU VÉ XE KHÁCH</div>
+                    <h4 class="fw-bold text-warning-emphasis mb-0 tabular-nums" th:text="${#numbers.formatDecimal(busRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'"></h4>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="tp-kpi-card">
+                    <div class="text-secondary small fw-bold">GIAO DỊCH (THÀNH CÔNG / LỖI)</div>
+                    <h4 class="fw-bold mb-0 tabular-nums">
+                        <span class="text-success" th:text="${successTxnCount}">0</span> /
+                        <span class="text-danger" th:text="${failedTxnCount}">0</span>
+                    </h4>
+                </div>
+            </div>
+        </div>
+
+        <!-- Transactions Table -->
+        <div class="card border-0 rounded-4 overflow-hidden bg-white p-3" style="border: 1px solid #DDE4EE !important;">
+            <div class="pb-3 mb-2 border-bottom">
+                <h5 class="fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2 text-primary" aria-hidden="true"></i>Lịch Sử Giao Dịch Thanh Toán (TransDetails)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 tp-table">
+                    <thead>
+                    <tr>
+                        <th>MÃ GIAO DỊCH</th>
+                        <th>MÃ ĐƠN ĐẶT VÉ</th>
+                        <th>PHƯƠNG THỨC</th>
+                        <th>SỐ TIỀN</th>
+                        <th>TRẠNG THÁI</th>
+                        <th>PHẢN HỒI CỔNG TT</th>
+                        <th>THỜI GIAN</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(transactions)}">
+                        <td colspan="7" class="text-center py-4 text-secondary">Chưa có giao dịch thanh toán nào.</td>
+                    </tr>
+                    <tr th:each="txn : ${transactions}">
+                        <td><strong class="font-monospace text-primary" th:text="${txn.transactionCode}"></strong></td>
+                        <td><span class="font-monospace" th:text="${txn.booking.bookingCode}"></span></td>
+                        <td><span class="badge bg-light text-dark border" th:text="${txn.paymentMethod}"></span></td>
+                        <td class="fw-bold text-danger" th:text="${#numbers.formatDecimal(txn.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                        <td>
+                            <span th:if="${txn.status == 'SUCCESS'}" class="badge bg-success">SUCCESS</span>
+                            <span th:if="${txn.status == 'FAILED'}" class="badge bg-danger">FAILED</span>
+                        </td>
+                        <td class="small text-secondary" th:text="${txn.gatewayResponse}"></td>
+                        <td class="small text-muted" th:text="${#temporals.format(txn.createdAt, 'dd/MM/yyyy HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

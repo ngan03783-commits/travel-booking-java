@@ -44,7 +44,7 @@ public class AuthController {
         }
 
         try {
-            registerDTO.setRole(vn.edu.hcmunre.cntt.travelbooking.constant.RoleType.ROLE_USER);
+            registerDTO.setRole(vn.edu.hcmunre.cntt.travelbooking.constant.RoleType.ROLE_TRAVELER);
             userService.registerUser(registerDTO);
             redirectAttributes.addFlashAttribute("successMessage", "Đăng ký tài khoản thành công! Vui lòng đăng nhập.");
             return "redirect:/login";

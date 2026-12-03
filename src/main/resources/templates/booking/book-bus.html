@@ -93,9 +93,28 @@
                         </select>
                     </div>
 
-                    <form th:action="@{/bookings/book}" th:object="${bookingRequest}" method="post">
+                    <form th:action="@{/reservations/book}" th:object="${bookingRequest}" method="post">
                         <!-- Hidden transport type -->
                         <input type="hidden" th:field="*{transportType}"/>
+
+                        <!-- Trip Type: One-way or Round-trip -->
+                        <div class="mb-3 p-3 rounded-3 border bg-light">
+                            <label class="form-label fw-bold small text-dark d-block mb-2">
+                                <i class="bi bi-arrow-left-right text-warning-emphasis me-1"></i>Hình thức hành trình:
+                            </label>
+                            <div class="d-flex flex-wrap gap-4">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" th:field="*{roundTrip}" id="busOneWay" value="false">
+                                    <label class="form-check-label fw-semibold" for="busOneWay">Một chiều</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" th:field="*{roundTrip}" id="busRoundTrip" value="true">
+                                    <label class="form-check-label fw-semibold text-warning-emphasis" for="busRoundTrip">
+                                        Khứ hồi (2 chiều) <span class="badge bg-success ms-1">Giảm 5% giá vé</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
 
                         <!-- Bus details section (locked from selected trip) -->
                         <div class="row g-3 mb-3">
@@ -131,6 +150,24 @@
                             <div class="col-md-3">
                                 <label class="form-label fw-semibold small">Giá vé gốc (VNĐ)</label>
                                 <input type="number" class="form-control bg-light fw-bold text-danger" th:field="*{basePrice}" readonly/>
+                            </div>
+                        </div>
+
+                        <!-- Return Leg Section (visible when Round-Trip selected) -->
+                        <div id="returnLegSection" class="p-3 rounded-3 border border-warning bg-warning-subtle bg-opacity-25 mb-3 d-none">
+                            <h6 class="fw-bold text-warning-emphasis mb-2">
+                                <i class="bi bi-bus-front me-1"></i>Thông Tin Chuyến Xe Chặng Về
+                                (<span th:text="${bookingRequest.arrivalLocation}"></span> ➔ <span th:text="${bookingRequest.departureLocation}"></span>)
+                            </h6>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Ngày &amp; giờ xe chạy chặng về <span class="text-danger">*</span></label>
+                                    <input type="datetime-local" id="returnTimeInput" class="form-control" th:field="*{returnTime}"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold small">Giường/ghế chặng về (tùy chọn)</label>
+                                    <input type="text" class="form-control font-monospace text-uppercase" th:field="*{returnSeatCode}" placeholder="Để trống = dùng ghế tương tự chiều đi"/>
+                                </div>
                             </div>
                         </div>
 

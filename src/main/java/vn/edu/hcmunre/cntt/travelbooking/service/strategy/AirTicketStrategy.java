@@ -36,9 +36,27 @@ public class AirTicketStrategy implements TicketBookingStrategy {
             throw new IllegalArgumentException("Hành khách đi máy bay bắt buộc phải có số CCCD hoặc Hộ chiếu hợp lệ.");
         }
 
-        // Rule 3: Departure time must be in the future
+        // Rule 3: Departure time must be at least 2 hours in the future
         if (request.getDepartureTime() == null || !request.getDepartureTime().isAfter(java.time.LocalDateTime.now())) {
             throw new IllegalArgumentException("Giờ khởi hành chuyến bay phải ở trong tương lai.");
+        }
+        if (request.getDepartureTime().isBefore(java.time.LocalDateTime.now().plusHours(2))) {
+            throw new IllegalArgumentException("Vé máy bay phải được đặt trước giờ khởi hành tối thiểu 2 tiếng.");
+        }
+
+        // Rule 4: Max checked baggage 40kg
+        if (request.getExtraBaggageKg() != null && request.getExtraBaggageKg() > 40) {
+            throw new IllegalArgumentException("Hành lý ký gửi hàng không không được vượt quá 40kg/hành khách.");
+        }
+
+        // Rule 5: Round-trip validation
+        if (request.isRoundTrip()) {
+            if (request.getReturnTime() == null) {
+                throw new IllegalArgumentException("Vui lòng chọn ngày giờ khởi hành chặng về cho vé khứ hồi.");
+            }
+            if (request.getReturnTime().isBefore(request.getDepartureTime().plusHours(4))) {
+                throw new IllegalArgumentException("Giờ bay chặng về phải sau giờ bay chặng đi tối thiểu 4 tiếng.");
+            }
         }
     }
 
@@ -71,17 +89,55 @@ public class AirTicketStrategy implements TicketBookingStrategy {
         int baggageKg = request.getExtraBaggageKg() != null ? request.getExtraBaggageKg() : 0;
         int baggageUnits = (int) Math.ceil(baggageKg / 10.0);
         BigDecimal baggageCost = BAGGAGE_UNIT_FEE.multiply(BigDecimal.valueOf(baggageUnits));
+        BigDecimal airportTax = AIRPORT_TAX_AND_SECURITY;
 
-        BigDecimal totalExtraFee = AIRPORT_TAX_AND_SECURITY.add(baggageCost);
+        if (request.isRoundTrip()) {
+            adjustedBase = adjustedBase.multiply(new BigDecimal("2"))
+                    .multiply(new BigDecimal("0.95"))
+                    .setScale(0, RoundingMode.HALF_UP);
+            airportTax = AIRPORT_TAX_AND_SECURITY.multiply(BigDecimal.valueOf(2));
+            baggageCost = baggageCost.multiply(BigDecimal.valueOf(2));
+        }
+
+        BigDecimal totalExtraFee = airportTax.add(baggageCost);
         BigDecimal finalTotal = adjustedBase.add(totalExtraFee);
 
         FareCalculationResult result = new FareCalculationResult(adjustedBase, totalExtraFee, BigDecimal.ZERO, finalTotal);
-        result.addFeeDetail(typeDesc + " = " + adjustedBase + " VNĐ");
-        result.addFeeDetail("Thuế phi trường & An ninh = " + AIRPORT_TAX_AND_SECURITY + " VNĐ");
-        if (baggageKg > 0) {
-            result.addFeeDetail("Hành lý ký gửi mua thêm (" + baggageKg + "kg) = " + baggageCost + " VNĐ");
+        if (request.isRoundTrip()) {
+            result.addFeeDetail("Vé khứ hồi (2 chiều, ưu đãi giảm 5%): " + typeDesc + " = " + adjustedBase + " VNĐ");
+            result.addFeeDetail("Thuế phi trường & An ninh (2 chiều) = " + airportTax + " VNĐ");
+        } else {
+            result.addFeeDetail(typeDesc + " = " + adjustedBase + " VNĐ");
+            result.addFeeDetail("Thuế phi trường & An ninh = " + airportTax + " VNĐ");
         }
+        if (baggageKg > 0) {
+            result.addFeeDetail("Hành lý ký gửi mua thêm (" + baggageKg + "kg" + (request.isRoundTrip() ? " x 2 chiều" : "") + ") = " + baggageCost + " VNĐ");
+        }
+        BigDecimal cancelRate = getCancellationFeeRate(request.getSeatClass());
+        result.addFeeDetail("Phí hủy/đổi vé theo hạng (" + (cancelRate.multiply(new BigDecimal("100")).intValue()) + "%)");
+        result.addFeeDetail(getDelayAdvisory(request.getDepartureTime()));
         return result;
+    }
+
+    public BigDecimal getCancellationFeeRate(String seatClass) {
+        if (seatClass == null) {
+            return new BigDecimal("0.30");
+        }
+        String upper = seatClass.toUpperCase();
+        if (upper.contains("BUSINESS")) {
+            return new BigDecimal("0.10");
+        }
+        if (upper.contains("FLEX")) {
+            return new BigDecimal("0.20");
+        }
+        return new BigDecimal("0.30");
+    }
+
+    public String getDelayAdvisory(java.time.LocalDateTime departureTime) {
+        if (departureTime != null && departureTime.getHour() >= 17 && departureTime.getHour() <= 21) {
+            return "Cảnh báo cao điểm: Chuyến bay khung giờ chiều tối có khả năng delay 15–30 phút.";
+        }
+        return "Lịch bay ổn định, ít nguy cơ trễ chuyến.";
     }
 
     @Override

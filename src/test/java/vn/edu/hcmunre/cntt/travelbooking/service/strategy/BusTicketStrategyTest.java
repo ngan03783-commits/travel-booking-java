@@ -93,4 +93,49 @@ class BusTicketStrategyTest {
             busTicketStrategy.validateBooking(request);
         });
     }
+
+    @Test
+    @DisplayName("Validation: Từ chối khi điểm khởi hành trùng điểm đến")
+    void testValidateSameDepartureAndArrivalThrowsException() {
+        LocalDateTime wednesday = LocalDateTime.now().with(TemporalAdjusters.next(DayOfWeek.WEDNESDAY)).withHour(10);
+        BookingRequestDTO request = createSampleBusRequest(wednesday, 0);
+        request.setArrivalLocation("TP. Hồ Chí Minh");
+
+        assertThrows(IllegalArgumentException.class, () -> busTicketStrategy.validateBooking(request));
+    }
+
+    @Test
+    @DisplayName("Validation: Từ chối hành lý xe khách vượt quá 30kg")
+    void testValidateBusMaxLuggageThrowsException() {
+        LocalDateTime wednesday = LocalDateTime.now().with(TemporalAdjusters.next(DayOfWeek.WEDNESDAY)).withHour(10);
+        BookingRequestDTO request = createSampleBusRequest(wednesday, 35);
+
+        assertThrows(IllegalArgumentException.class, () -> busTicketStrategy.validateBooking(request));
+    }
+
+    @Test
+    @DisplayName("Khứ hồi (Round-trip) xe khách ngày thường: 2 chiều giảm 5% (570.000)")
+    void testCalculateFareBusRoundTripWeekday() {
+        LocalDateTime tuesday = LocalDateTime.now().with(TemporalAdjusters.next(DayOfWeek.TUESDAY)).withHour(10);
+        LocalDateTime thursday = tuesday.plusDays(2);
+        BookingRequestDTO request = createSampleBusRequest(tuesday, 10);
+        request.setRoundTrip(true);
+        request.setReturnTime(thursday);
+
+        FareCalculationResult result = busTicketStrategy.calculateFare(request);
+        assertEquals(new BigDecimal("570000"), result.getBasePrice());
+        assertEquals(BigDecimal.ZERO, result.getExtraFee());
+        assertEquals(new BigDecimal("570000"), result.getTotalAmount());
+    }
+
+    @Test
+    @DisplayName("Validation khứ hồi xe khách: Từ chối nếu giờ về sớm hơn giờ đi + 2 tiếng")
+    void testValidateBusRoundTripInvalidReturnTime() {
+        LocalDateTime wednesday = LocalDateTime.now().with(TemporalAdjusters.next(DayOfWeek.WEDNESDAY)).withHour(10);
+        BookingRequestDTO request = createSampleBusRequest(wednesday, 0);
+        request.setRoundTrip(true);
+        request.setReturnTime(wednesday.plusMinutes(45));
+
+        assertThrows(IllegalArgumentException.class, () -> busTicketStrategy.validateBooking(request));
+    }
 }

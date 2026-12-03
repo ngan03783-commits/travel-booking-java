@@ -82,4 +82,60 @@ document.addEventListener("DOMContentLoaded", function () {
         }
         updateAirFare();
     }
+
+    // Round-trip toggle handler (Air & Bus)
+    const roundTripRadios = document.querySelectorAll('input[name="roundTrip"]');
+    const returnLegSection = document.getElementById("returnLegSection");
+    const returnTimeInput = document.getElementById("returnTimeInput");
+
+    if (roundTripRadios.length > 0 && returnLegSection) {
+        function syncRoundTripUI() {
+            const checked = document.querySelector('input[name="roundTrip"]:checked');
+            const isRoundTrip = checked && checked.value === "true";
+            if (isRoundTrip) {
+                returnLegSection.classList.remove("d-none");
+                if (returnTimeInput) returnTimeInput.setAttribute("required", "required");
+            } else {
+                returnLegSection.classList.add("d-none");
+                if (returnTimeInput) returnTimeInput.removeAttribute("required");
+            }
+        }
+        roundTripRadios.forEach(r => r.addEventListener("change", syncRoundTripUI));
+        syncRoundTripUI();
+    }
+
+    // Swap Departure & Arrival locations button
+    const swapBtn = document.getElementById("swapLocationsBtn");
+    if (swapBtn) {
+        swapBtn.addEventListener("click", function () {
+            const form = swapBtn.closest("form");
+            if (!form) return;
+            const dep = form.querySelector('[name="departure"]');
+            const arr = form.querySelector('[name="arrival"]');
+            if (!dep || !arr) return;
+            const depVal = dep.value;
+            const arrVal = arr.value;
+            if (arrVal && !Array.from(dep.options).some(o => o.value === arrVal)) {
+                dep.add(new Option(arrVal, arrVal));
+            }
+            if (depVal && !Array.from(arr.options).some(o => o.value === depVal)) {
+                arr.add(new Option(depVal, depVal));
+            }
+            dep.value = arrVal;
+            arr.value = depVal;
+        });
+    }
+
+    // Submit Feedback (prevent double-click while preserving clicked button name/value)
+    document.querySelectorAll('form[method="post"]:not([data-no-loading])').forEach(form => {
+        form.addEventListener("submit", function (e) {
+            const btn = e.submitter || form.querySelector('button[type="submit"]');
+            if (btn && !btn.disabled) {
+                setTimeout(() => {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Đang xử lý...';
+                }, 0);
+            }
+        });
+    });
 });

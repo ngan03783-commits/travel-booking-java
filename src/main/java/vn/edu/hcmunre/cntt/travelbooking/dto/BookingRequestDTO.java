@@ -26,6 +26,13 @@ public class BookingRequestDTO {
     @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
     private LocalDateTime departureTime;
 
+    private boolean roundTrip = false;
+
+    @DateTimeFormat(pattern = "yyyy-MM-dd'T'HH:mm")
+    private LocalDateTime returnTime;
+
+    private String returnSeatCode;
+
     private String seatCode;
     private String seatClass;
 
@@ -93,6 +100,30 @@ public class BookingRequestDTO {
 
     public void setDepartureTime(LocalDateTime departureTime) {
         this.departureTime = departureTime;
+    }
+
+    public boolean isRoundTrip() {
+        return roundTrip;
+    }
+
+    public void setRoundTrip(boolean roundTrip) {
+        this.roundTrip = roundTrip;
+    }
+
+    public LocalDateTime getReturnTime() {
+        return returnTime;
+    }
+
+    public void setReturnTime(LocalDateTime returnTime) {
+        this.returnTime = returnTime;
+    }
+
+    public String getReturnSeatCode() {
+        return returnSeatCode;
+    }
+
+    public void setReturnSeatCode(String returnSeatCode) {
+        this.returnSeatCode = returnSeatCode;
     }
 
     public String getSeatCode() {

@@ -1,171 +1,377 @@
+/* ============================================================================
+ * TravelPass Design System — Impeccable Fresh Sky & Sunny Coral
+ * Ground: #F5FAFF | Surface: #FFFFFF | Ink: #0F172A
+ * Primary: #0284C7 | Secondary: #0EA5E9 | Accent: #EA580C | Border: #D8E8FA
+ * ============================================================================ */
 :root {
-    --primary-color: #0d6efd;
-    --primary-hover: #0b5ed7;
-    --secondary-color: #0f172a;
-    --accent-air: #0284c7;
-    --accent-bus: #ea580c;
-    --bg-light: #f8fafc;
-    --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+    --color-ground: #F5FAFF;
+    --color-surface: #FFFFFF;
+    --color-ink: #0F172A;
+    --color-navy: #0369A1;
+    --color-primary: #0284C7;
+    --color-primary-hover: #0369A1;
+    --color-secondary: #0EA5E9;
+    --color-accent: #EA580C;
+    --color-accent-hover: #C2410C;
+    --color-muted: #EAF4FF;
+    --color-muted-ink: #475569;
+    --color-border: #D8E8FA;
+    --color-destructive: #DC2626;
+    --shadow-float: 0 20px 44px -14px rgba(2, 132, 199, 0.18);
+}
+
+/* Browser Surface Theming */
+::selection {
+    background-color: var(--color-primary);
+    color: #FFFFFF;
+}
+
+html {
+    scrollbar-color: #94A3B8 #F1F5F9;
+    scrollbar-width: thin;
 }
 
 body {
     font-family: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #f1f5f9;
-    color: #1e293b;
+    background-color: var(--color-ground);
+    color: var(--color-ink);
+    caret-color: var(--color-primary);
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .display-font, .navbar-brand {
+    font-family: "Bricolage Grotesque", "Be Vietnam Pro", sans-serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+}
+
+a {
+    text-underline-offset: 0.2em;
+}
+
+.tabular-nums,
+.font-monospace {
+    font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+    outline: 2.5px solid var(--color-primary);
+    outline-offset: 2px;
 }
 
 .form-control, .form-select {
     border-radius: 10px;
-    border-color: #cbd5e1;
-    padding: 0.55rem 0.85rem;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    border: 1px solid #CBD5E1;
+    padding: 0.58rem 0.88rem;
+    min-height: 44px;
+    color: var(--color-ink);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .form-control:focus, .form-select:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.15);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 0.2rem rgba(19, 56, 122, 0.14);
 }
 
 .btn {
     border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-primary {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+.btn-primary:hover, .btn-primary:focus-visible {
+    background-color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+}
+
+.btn-accent {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: #FFFFFF;
+}
+.btn-accent:hover, .btn-accent:focus-visible {
+    background-color: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    color: #FFFFFF;
 }
 
 .auth-card-header {
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #0284c7 100%);
+    background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%);
 }
 
 .main-content {
     flex: 1 0 auto;
 }
 
-/* Navbar */
-.navbar-brand {
-    font-weight: 700;
-    letter-spacing: -0.5px;
+/* Sticky Bright White Navbar */
+.tp-navbar {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-border);
 }
-.brand-badge {
-    font-size: 0.65rem;
-    padding: 0.2rem 0.45rem;
-    border-radius: 9999px;
-    background-color: #f59e0b;
-    color: #111;
-    font-weight: 700;
-    margin-left: 6px;
+.tp-navbar .navbar-brand {
+    font-weight: 800;
+    color: var(--color-primary-hover);
+}
+.tp-navbar .nav-link {
+    border-radius: 8px;
+    padding: 0.48rem 0.78rem;
+    color: #1E293B;
+    font-weight: 500;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+.tp-navbar .nav-link:hover {
+    background-color: #EFF6FF;
+    color: var(--color-primary);
 }
 
-/* Hero Section */
+/* Hero Section — Fresh Sky Blue Gradient */
 .hero-banner {
-    background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 52%, #0284c7 100%);
-    color: white;
-    padding: 64px 0 68px 0;
-    border-radius: 0 0 28px 28px;
-    box-shadow: 0 14px 30px -8px rgba(15, 23, 42, 0.28);
+    background: linear-gradient(125deg, #0369A1 0%, #0284C7 52%, #0EA5E9 100%);
+    color: #FFFFFF;
+    padding: 64px 0 82px 0;
+    border-radius: 0 0 24px 24px;
 }
 
+.hero-lead {
+    color: #F0F9FF;
+    max-width: 62ch;
+}
+
+.hero-stats {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1.25rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 12px;
+    padding: 0.65rem 1.25rem;
+    color: #FFFFFF;
+}
+
+/* Floating Search Box (Single Shadow Elevation) */
 .search-box-card {
-    background: white;
-    border-radius: 18px;
-    box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.12);
-    margin-top: -42px;
+    position: relative;
+    z-index: 5;
+    background: var(--color-surface);
+    border-radius: 16px;
+    box-shadow: var(--shadow-float);
+    margin-top: -48px;
     padding: 24px 28px;
-    border: 1px solid #e2e8f0;
 }
 
-/* Badge & Cards */
+/* Crisp Bordered Cards (Single Elevation — no ghost shadow+border combo) */
 .card-ticket {
-    border: none;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
     border-radius: 14px;
-    box-shadow: var(--card-shadow);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     overflow: hidden;
 }
 .card-ticket:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+    border-color: #93B4E8;
+}
+
+.tp-kpi-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    padding: 1.1rem 1.25rem;
+}
+
+.tp-surface-card {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+}
+
+/* Clean Route Connector (solid hairline with endpoint dots) */
+.route-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-muted-ink);
+    font-size: 0.8rem;
+}
+.route-line-bar {
+    flex: 1;
+    height: 1px;
+    background-color: #CBD5E1;
+    position: relative;
+}
+.route-line-bar::before,
+.route-line-bar::after {
+    content: "";
+    position: absolute;
+    top: -2.5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #94A3B8;
+}
+.route-line-bar::before { left: 0; }
+.route-line-bar::after { right: 0; }
+
+/* 3-Step Horizontal Rail (replaces identical icon-box cards) */
+.tp-rail {
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+}
+.tp-rail-step {
+    padding: 1.5rem 1.75rem;
+}
+.tp-rail-step + .tp-rail-step {
+    border-left: 1px solid var(--color-border);
+}
+@media (max-width: 767.98px) {
+    .tp-rail {
+        grid-template-columns: 1fr;
+    }
+    .tp-rail-step + .tp-rail-step {
+        border-left: none;
+        border-top: 1px solid var(--color-border);
+    }
+}
+
+/* 3-Step Funnel Progress Stepper */
+.tp-stepper {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: relative;
+    gap: 0.5rem;
+}
+.tp-stepper::before {
+    content: "";
+    position: absolute;
+    top: 19px;
+    left: 14%;
+    right: 14%;
+    height: 2px;
+    background-color: #CBD5E1;
+    z-index: 0;
+}
+.tp-step-item {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    text-align: center;
+}
+
+/* Interactive Radio Option Cards */
+.radio-option-card {
+    cursor: pointer;
+    border: 1.5px solid #CBD5E1;
+    border-radius: 12px;
+    background: #F8FAFC;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.radio-option-card:hover {
+    border-color: var(--color-secondary);
+    background: #EFF6FF;
+}
+.radio-option-card:has(input:checked) {
+    border-color: var(--color-primary);
+    background: #EFF6FF;
+    box-shadow: 0 0 0 3px rgba(19, 56, 122, 0.12);
 }
 
 .badge-air {
-    background-color: #e0f2fe;
-    color: #0369a1;
+    background-color: #E0F2FE;
+    color: #075985;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
 }
 
 .badge-bus {
-    background-color: #ffedd5;
-    color: #c2410c;
+    background-color: #FFEDD5;
+    color: #9A3412;
     font-weight: 600;
-    padding: 6px 12px;
+    padding: 6px 10px;
     border-radius: 8px;
 }
 
-/* Seat Grid for Bus */
+/* Seat Selector (44x44px minimum touch target) */
 .seat-grid {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 12px;
+    gap: 10px;
     max-width: 420px;
     margin: 0 auto;
-    padding: 20px;
-    background: #f1f5f9;
-    border-radius: 16px;
+    padding: 18px;
+    background: #F1F5F9;
+    border-radius: 14px;
 }
 
 .seat-btn {
-    border: 2px solid #cbd5e1;
-    background: white;
-    color: #334155;
-    padding: 12px 6px;
+    border: 1.5px solid #CBD5E1;
+    background: #FFFFFF;
+    color: #1E293B;
+    min-height: 44px;
+    min-width: 48px;
+    padding: 8px 6px;
     border-radius: 10px;
     font-weight: 600;
     font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
     text-align: center;
     cursor: pointer;
-    transition: all 0.15s ease;
+    transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 }
 
-.seat-btn:hover:not(.disabled) {
-    border-color: #0d6efd;
-    background: #eff6ff;
+.seat-btn:hover:not(.occupied):not(:disabled) {
+    border-color: var(--color-primary);
+    background: #EFF6FF;
 }
 
 .seat-btn.selected {
-    background: #0d6efd;
-    color: white;
-    border-color: #0d6efd;
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary);
 }
 
 .seat-btn.occupied {
-    background: #e2e8f0;
-    color: #94a3b8;
+    background: #E2E8F0;
+    color: #64748B;
     cursor: not-allowed;
     text-decoration: line-through;
-    border-color: #e2e8f0;
+    border-color: #E2E8F0;
 }
 
-/* Boarding Pass / E-Ticket */
+/* Boarding Pass / E-Ticket (Single Shadow Elevation) */
 .e-ticket-card {
-    background: white;
-    border-radius: 20px;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
-    border: 1px solid #e2e8f0;
+    background: #FFFFFF;
+    border-radius: 18px;
+    box-shadow: var(--shadow-float);
     overflow: hidden;
     position: relative;
 }
 
 .ticket-header-air {
-    background: linear-gradient(135deg, #0284c7 0%, #1e40af 100%);
-    color: white;
+    background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%);
+    color: #FFFFFF;
     padding: 24px;
 }
 
 .ticket-header-bus {
-    background: linear-gradient(135deg, #ea580c 0%, #9a3412 100%);
-    color: white;
+    background: linear-gradient(135deg, #EA580C 0%, #F59E0B 100%);
+    color: #FFFFFF;
     padding: 24px;
 }
 
@@ -173,9 +379,9 @@ body {
     position: absolute;
     width: 24px;
     height: 24px;
-    background-color: var(--bg-light);
+    background-color: var(--color-ground);
     border-radius: 50%;
-    top: 50%;
+    top: 52%;
     transform: translateY(-50%);
     z-index: 10;
 }
@@ -183,20 +389,55 @@ body {
 .ticket-notch-right { right: -12px; }
 
 .ticket-perforation {
-    border-top: 2px dashed #cbd5e1;
-    margin: 20px 0;
+    border-top: 2px dashed #CBD5E1;
+    margin: 22px 0;
 }
 
-/* Print Styling */
+/* Clean Enterprise Tables */
+.tp-table thead th {
+    font-size: 0.74rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-muted-ink);
+    background-color: #F8FAFC;
+    border-bottom: 1px solid var(--color-border);
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+.tp-table tbody td {
+    padding-top: 0.85rem;
+    padding-bottom: 0.85rem;
+}
+
+/* Footer Light Sky Surface (fresh, airy, high contrast) */
+.tp-footer {
+    background-color: #EAF4FF;
+    color: var(--color-ink);
+    border-top: 1px solid #BFDBFE;
+}
+.tp-footer-muted {
+    color: #334155;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+    .card-ticket:hover {
+        transform: none;
+    }
+}
+
 @media print {
     body {
-        background: white !important;
+        background: #FFFFFF !important;
     }
-    .navbar, footer, .no-print, .btn-print {
+    .navbar, footer, .no-print, .d-print-none, .btn-print {
         display: none !important;
     }
     .e-ticket-card {
         box-shadow: none !important;
-        border: 2px solid #000 !important;
+        border: 2px solid #000000 !important;
     }
 }

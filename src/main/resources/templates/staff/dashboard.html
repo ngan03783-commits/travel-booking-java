@@ -7,7 +7,7 @@
 
         <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h3 class="fw-bold mb-1"><i class="bi bi-qr-code-scan text-success me-2"></i>Quầy Thu Tiền & Soát Vé (Nhân Viên)</h3>
+                <h3 class="fw-bold mb-1"><i class="bi bi-qr-code-scan text-success me-2"></i>Quầy Thu Tiền & Soát Vé (Điều Hành / Quản Trị)</h3>
                 <p class="text-secondary small mb-0">Tra cứu nhanh vé theo Mã đặt vé, Tên hành khách, Số điện thoại hoặc CCCD.</p>
             </div>
         </div>
@@ -15,47 +15,47 @@
         <!-- Summary Cards -->
         <div class="row g-3 mb-4">
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-warning">
+                <div class="tp-kpi-card">
                     <div class="text-secondary small fw-bold">CHỜ THU TIỀN TẠI QUẦY</div>
-                    <h3 class="fw-bold mb-0 text-warning-emphasis" th:text="${waitingPaymentCount}">0</h3>
+                    <h3 class="fw-bold mb-0 text-warning-emphasis tabular-nums" th:text="${waitingPaymentCount}">0</h3>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-success">
+                <div class="tp-kpi-card">
                     <div class="text-secondary small fw-bold">VÉ HỢP LỆ CHỜ CHECK-IN</div>
-                    <h3 class="fw-bold mb-0 text-success" th:text="${readyCheckinCount}">0</h3>
+                    <h3 class="fw-bold mb-0 text-success tabular-nums" th:text="${readyCheckinCount}">0</h3>
                 </div>
             </div>
             <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-4 border-info">
+                <div class="tp-kpi-card">
                     <div class="text-secondary small fw-bold">ĐÃ LÀM THỦ TỤC LÊN TÀU/XE</div>
-                    <h3 class="fw-bold mb-0 text-info-emphasis" th:text="${checkedInCount}">0</h3>
+                    <h3 class="fw-bold mb-0 text-primary tabular-nums" th:text="${checkedInCount}">0</h3>
                 </div>
             </div>
         </div>
 
         <!-- Search Form -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 bg-white">
+        <div class="tp-surface-card mb-4">
             <form th:action="@{/staff/dashboard}" method="get" class="row g-2 align-items-center">
                 <div class="col-md-9">
                     <input type="text" class="form-control" name="keyword" th:value="${keyword}"
                            placeholder="Nhập Mã vé (AIR-..., BUS-...), Họ tên, SĐT hoặc số CCCD...">
                 </div>
                 <div class="col-md-3 d-flex gap-2">
-                    <button type="submit" class="btn btn-success fw-bold flex-fill"><i class="bi bi-search me-1"></i> Tìm Vé</button>
+                    <button type="submit" class="btn btn-success fw-bold flex-fill"><i class="bi bi-search me-1" aria-hidden="true"></i> Tìm Vé</button>
                     <a th:href="@{/staff/dashboard}" class="btn btn-outline-secondary">Tất cả</a>
                 </div>
             </form>
         </div>
 
         <!-- Bookings Table -->
-        <div class="card border-0 shadow-sm rounded-4 overflow-hidden bg-white">
+        <div class="tp-surface-card overflow-hidden">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-                    <thead class="table-light">
+                <table class="table table-hover align-middle mb-0 tp-table">
+                    <thead>
                     <tr>
                         <th>Mã Vé</th>
-                        <th>Phương Tiện & Hành Trình</th>
+                        <th>Phương Tiện &amp; Hành Trình</th>
                         <th>Hành Khách</th>
                         <th>Ghế</th>
                         <th>Tổng Tiền</th>
@@ -67,12 +67,16 @@
                     <tr th:each="b : ${bookings}">
                         <td>
                             <span class="fw-bold font-monospace text-primary" th:text="${b.bookingCode}"></span>
-                            <div class="small text-muted" th:text="${#temporals.format(b.departureTime, 'dd/MM HH:mm')}"></div>
+                            <div class="small text-muted tabular-nums" th:text="${#temporals.format(b.departureTime, 'dd/MM HH:mm')}"></div>
                         </td>
                         <td>
-                            <span th:if="${b.transportType.name() == 'AIR'}" class="badge bg-info me-1">✈️ Bay</span>
-                            <span th:if="${b.transportType.name() == 'BUS'}" class="badge bg-warning text-dark me-1">🚌 Xe</span>
-                            <span class="fw-semibold" th:text="${b.departureLocation} + ' ➔ ' + ${b.arrivalLocation}"></span>
+                            <span th:if="${b.transportType.name() == 'AIR'}" class="badge badge-air me-1"><i class="bi bi-airplane-fill me-1" aria-hidden="true"></i>Bay</span>
+                            <span th:if="${b.transportType.name() == 'BUS'}" class="badge badge-bus me-1"><i class="bi bi-bus-front-fill me-1" aria-hidden="true"></i>Xe</span>
+                            <span class="fw-semibold">
+                                <span th:text="${b.departureLocation}"></span>
+                                <i class="bi bi-arrow-right mx-1" aria-hidden="true"></i>
+                                <span th:text="${b.arrivalLocation}"></span>
+                            </span>
                             <div class="small text-secondary" th:text="${b.vehicleName}"></div>
                         </td>
                         <td>

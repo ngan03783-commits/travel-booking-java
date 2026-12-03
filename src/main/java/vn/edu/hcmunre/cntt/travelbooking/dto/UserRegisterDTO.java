@@ -27,7 +27,7 @@ public class UserRegisterDTO {
     @Pattern(regexp = "^(0[3|5|7|8|9])+([0-9]{8})$", message = "Số điện thoại không đúng định dạng")
     private String phone;
 
-    private RoleType role = RoleType.ROLE_USER;
+    private RoleType role = RoleType.ROLE_TRAVELER;
 
     public UserRegisterDTO() {
     }

@@ -33,6 +33,11 @@ public class QrCodeService {
                 booking.getSeatCode(),
                 booking.getStatus().name()
         );
+        if (booking.isRoundTrip()) {
+            payload += String.format("|ROUND_TRIP|RET:%s|RET_SEAT:%s",
+                    booking.getReturnTime() != null ? booking.getReturnTime().format(DT_FMT) : "",
+                    booking.getReturnSeatCode() != null ? booking.getReturnSeatCode() : "");
+        }
         return renderQrSvg(payload, sizePx);
     }
 

@@ -27,16 +27,22 @@ public class SecurityConfig {
                 // Static resources & error
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/webjars/**", "/favicon.ico", "/error").permitAll()
                 .requestMatchers("/h2-console/**").permitAll()
-                // Public views & guest ticket booking flow (no login required to book!)
-                .requestMatchers("/", "/search", "/lookup", "/login", "/register", "/about").permitAll()
-                .requestMatchers("/bookings/new-air", "/bookings/new-bus", "/bookings/book",
-                                 "/bookings/*/payment", "/bookings/*/pay", "/bookings/*/e-ticket").permitAll()
-                // Staff check-in & counter desk (Role: ROLE_STAFF or ROLE_ADMIN)
-                .requestMatchers("/staff/**").hasAnyAuthority("ROLE_STAFF", "ROLE_ADMIN")
-                // Admin management (Role: ROLE_ADMIN)
-                .requestMatchers("/admin/**").hasAuthority("ROLE_ADMIN")
-                // Account booking history & cancellation (requires login)
-                .requestMatchers("/bookings/*/cancel", "/my-bookings").authenticated()
+                // Public views & lookup (catalog, login, register)
+                .requestMatchers("/", "/search", "/catalog", "/lookup", "/login", "/register", "/about").permitAll()
+                // Booking, payment, E-Ticket, history & cancellation (Workflow 1 & 3: requires one of 4 RBAC roles)
+                .requestMatchers("/bookings/**", "/reservations/**", "/my-bookings", "/payments/**")
+                    .hasAnyAuthority("ROLE_TRAVELER", "ROLE_AGENT", "ROLE_OPERATOR", "ROLE_ADMIN")
+                // Appointment consultation (Workflow 4)
+                .requestMatchers("/appointments/manage/*/status").hasAnyAuthority("ROLE_OPERATOR", "ROLE_ADMIN")
+                .requestMatchers("/appointments/manage/**").hasAnyAuthority("ROLE_AGENT", "ROLE_OPERATOR", "ROLE_ADMIN")
+                .requestMatchers("/appointments/**")
+                    .hasAnyAuthority("ROLE_TRAVELER", "ROLE_AGENT", "ROLE_OPERATOR", "ROLE_ADMIN")
+                // Operator & Admin counter desk / check-in
+                .requestMatchers("/staff/**").hasAnyAuthority("ROLE_OPERATOR", "ROLE_ADMIN")
+                // User & RBAC management (Admin only - must come before /admin/**)
+                .requestMatchers("/admin/users/**").hasAuthority("ROLE_ADMIN")
+                // Admin & Operator management dashboard & booking approval
+                .requestMatchers("/admin/**").hasAnyAuthority("ROLE_OPERATOR", "ROLE_ADMIN")
                 // Any other
                 .anyRequest().authenticated()
             )

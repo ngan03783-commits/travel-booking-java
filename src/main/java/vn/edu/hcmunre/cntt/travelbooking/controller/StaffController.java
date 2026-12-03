@@ -9,34 +9,35 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import vn.edu.hcmunre.cntt.travelbooking.constant.ReservationStatus;
+import vn.edu.hcmunre.cntt.travelbooking.dto.PaymentRequestDTO;
 import vn.edu.hcmunre.cntt.travelbooking.entity.Booking;
 import vn.edu.hcmunre.cntt.travelbooking.entity.User;
-import vn.edu.hcmunre.cntt.travelbooking.repository.BookingRepository;
 import vn.edu.hcmunre.cntt.travelbooking.service.BookingService;
+import vn.edu.hcmunre.cntt.travelbooking.service.PaymentService;
 import vn.edu.hcmunre.cntt.travelbooking.service.UserService;
 
 import java.util.List;
 
 /**
- * Nghiệp vụ Nhân viên Quầy vé & Soát vé (ROLE_STAFF / ROLE_ADMIN):
+ * Nghiệp vụ Điều hành viên / Quầy vé & Soát vé (ROLE_OPERATOR / ROLE_ADMIN):
  * tra cứu vé theo mã/SĐT/CCCD, thu tiền tại quầy và làm thủ tục lên máy bay / xe khách.
  */
 @Controller
 @RequestMapping("/staff")
-@PreAuthorize("hasAnyAuthority('ROLE_STAFF', 'ROLE_ADMIN')")
+@PreAuthorize("hasAnyAuthority('ROLE_OPERATOR', 'ROLE_ADMIN')")
 public class StaffController {
 
     private final BookingService bookingService;
+    private final PaymentService paymentService;
     private final UserService userService;
-    private final BookingRepository bookingRepository;
 
     @Autowired
     public StaffController(BookingService bookingService,
-                           UserService userService,
-                           BookingRepository bookingRepository) {
+                           PaymentService paymentService,
+                           UserService userService) {
         this.bookingService = bookingService;
+        this.paymentService = paymentService;
         this.userService = userService;
-        this.bookingRepository = bookingRepository;
     }
 
     @GetMapping("/dashboard")
@@ -45,9 +46,9 @@ public class StaffController {
         List<Booking> bookings = bookingService.searchBookings(keyword);
         model.addAttribute("bookings", bookings);
         model.addAttribute("keyword", keyword);
-        model.addAttribute("waitingPaymentCount", bookingRepository.countByStatus(ReservationStatus.CREATED));
-        model.addAttribute("readyCheckinCount", bookingRepository.countByStatus(ReservationStatus.CONFIRMED));
-        model.addAttribute("checkedInCount", bookingRepository.countByStatus(ReservationStatus.CHECKED_IN));
+        model.addAttribute("waitingPaymentCount", bookingService.countByStatus(ReservationStatus.CREATED));
+        model.addAttribute("readyCheckinCount", bookingService.countByStatus(ReservationStatus.CONFIRMED));
+        model.addAttribute("checkedInCount", bookingService.countByStatus(ReservationStatus.CHECKED_IN));
         return "staff/dashboard";
     }
 
@@ -57,9 +58,10 @@ public class StaffController {
                               RedirectAttributes redirectAttributes) {
         try {
             User staff = userService.findByUsername(userDetails.getUsername());
-            Booking b = bookingService.payBooking(id, "CASH_COUNTER", staff);
+            PaymentService.PaymentResult res = paymentService.processPayment(
+                    new PaymentRequestDTO(id, "CASH_COUNTER", false), staff);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Đã thu tiền tại quầy & xuất vé hợp lệ cho mã: " + b.getBookingCode());
+                    "Đã thu tiền tại quầy & xuất vé hợp lệ cho mã: " + res.booking().getBookingCode());
         } catch (Exception ex) {
             redirectAttributes.addFlashAttribute("errorMessage", "Không thể thu tiền: " + ex.getMessage());
         }

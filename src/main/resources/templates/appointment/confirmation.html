@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/main :: layout('Phiếu Xác Nhận Lịch Hẹn', ~{::content})}">
+<body>
+<div th:fragment="content">
+    <div class="container my-4">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden bg-white">
+                    <div class="bg-primary text-white p-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-dark text-white px-3 py-1 rounded-pill mb-2">
+                                <i class="bi bi-calendar-check-fill me-1"></i> PHIẾU HẸN TƯ VẤN TRỰC TIẾP
+                            </span>
+                            <h4 class="fw-bold mb-0" th:text="${appointment.officeBranch}"></h4>
+                        </div>
+                        <div class="text-end">
+                            <span class="small d-block opacity-75">MÃ SỐ HẸN:</span>
+                            <h4 class="fw-bold font-monospace mb-0" th:text="${appointment.appointmentCode}"></h4>
+                        </div>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5">
+                        <div class="row g-4 align-items-center">
+                            <div class="col-md-8">
+                                <table class="table table-sm table-borderless small mb-0">
+                                    <tr>
+                                        <td class="text-secondary" style="width: 150px;">Khách hàng / Đại lý:</td>
+                                        <td><strong class="text-dark" th:text="${appointment.customerName}"></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Số điện thoại:</td>
+                                        <td th:text="${appointment.customerPhone}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Phương tiện tư vấn:</td>
+                                        <td><span class="badge bg-light text-dark border" th:text="${appointment.transportType.displayName}"></span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Ngày &amp; Khung giờ:</td>
+                                        <td>
+                                            <strong class="text-primary" th:text="${#temporals.format(appointment.appointmentDate, 'dd/MM/yyyy')} + ' (' + ${appointment.timeSlot} + ')'"></strong>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Tư vấn viên phụ trách:</td>
+                                        <td><strong th:text="${appointment.consultantName}"></strong></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Nội dung tư vấn:</td>
+                                        <td th:text="${appointment.topic}"></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="text-secondary">Trạng thái:</td>
+                                        <td><span th:class="${appointment.status.badgeClass}" th:text="${appointment.status.displayName}"></span></td>
+                                    </tr>
+                                    <tr th:if="${appointment.staffNote}">
+                                        <td class="text-secondary">Ghi chú nhân viên:</td>
+                                        <td class="text-success fw-semibold" th:text="${appointment.staffNote}"></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            <div class="col-md-4 text-center">
+                                <div class="p-3 border rounded-4 bg-light d-inline-block">
+                                    <div th:utext="${qrSvg}"></div>
+                                    <div class="small text-secondary mt-2 font-monospace" th:text="${appointment.appointmentCode}"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <div class="d-flex justify-content-between flex-wrap gap-2 d-print-none">
+                            <a th:href="@{/appointments/my}" class="btn btn-outline-primary">
+                                <i class="bi bi-list-ul me-1"></i> Lịch Hẹn Của Tôi
+                            </a>
+                            <div class="d-flex gap-2">
+                                <button type="button" onclick="window.print()" class="btn btn-outline-dark">
+                                    <i class="bi bi-printer me-1"></i> In Phiếu Hẹn
+                                </button>
+                                <a th:href="@{/appointments/schedule}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle me-1"></i> Đặt Lịch Hẹn Mới
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

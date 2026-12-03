@@ -6,25 +6,36 @@
 
     <!-- Hero Banner -->
     <section class="hero-banner text-center text-white">
-        <div class="container py-3">
-            <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold mb-3 shadow-sm">
-                <i class="bi bi-patch-check-fill me-1"></i> ĐẶT VÉ TRỰC TUYẾN NHANH CHÓNG · XUẤT VÉ QR TỨC THÌ
-            </span>
-            <h1 class="display-5 fw-bold mb-3">Đặt Vé Máy Bay & Vé Xe Khách Toàn Quốc</h1>
-            <p class="lead text-white-50 mx-auto mb-4" style="max-width: 720px;">
-                Tìm chuyến tức thì, chọn ghế trực quan, giữ chỗ 15 phút và nhận vé điện tử mã QR hợp lệ ngay sau khi thanh toán.
+        <div class="container py-2">
+            <h1 class="display-5 fw-bold mb-3" style="font-size: 2.5rem;">Đặt Vé Máy Bay &amp; Vé Xe Khách Toàn Quốc</h1>
+            <p class="lead hero-lead mx-auto mb-4">
+                Tìm chuyến tức thì, chọn ghế một chiều hoặc khứ hồi trực quan, giữ chỗ an toàn 15 phút và nhận vé điện tử mã QR hợp lệ ngay sau khi thanh toán.
             </p>
-            <div class="d-flex justify-content-center flex-wrap gap-3 mb-3">
-                <a th:href="@{/bookings/new-air}" class="btn btn-light btn-lg fw-bold text-primary shadow">
-                    <i class="bi bi-airplane-fill me-2"></i> Đặt Vé Máy Bay
+            <div class="d-flex justify-content-center flex-wrap gap-2 gap-md-3 mb-2">
+                <a th:href="@{/bookings/new-air}" class="btn btn-light btn-lg fw-bold text-primary shadow-sm">
+                    <i class="bi bi-airplane-fill me-2" aria-hidden="true"></i> Đặt Vé Máy Bay
                 </a>
-                <a th:href="@{/bookings/new-bus}" class="btn btn-warning btn-lg fw-bold text-dark shadow">
-                    <i class="bi bi-bus-front-fill me-2"></i> Đặt Vé Xe Khách
+                <a th:href="@{/bookings/new-bus}" class="btn btn-accent btn-lg fw-bold shadow-sm">
+                    <i class="bi bi-bus-front-fill me-2" aria-hidden="true"></i> Đặt Vé Xe Khách
+                </a>
+                <a th:href="@{/appointments/schedule}" class="btn btn-outline-light btn-lg fw-semibold">
+                    <i class="bi bi-calendar2-plus me-2" aria-hidden="true"></i> Đặt Lịch Hẹn Tư Vấn
                 </a>
                 <a th:href="@{/lookup}" class="btn btn-outline-light btn-lg fw-semibold">
-                    <i class="bi bi-qr-code-scan me-2"></i> Tra Cứu Vé
+                    <i class="bi bi-qr-code-scan me-2" aria-hidden="true"></i> Tra Cứu Vé
                 </a>
             </div>
+
+            <!-- Live Trust Stats -->
+            <!--/*
+            <div class="hero-stats small tabular-nums">
+                <div><i class="bi bi-receipt-cutoff text-warning me-1" aria-hidden="true"></i> <strong th:text="${totalBookings}">0</strong> đơn đặt vé</div>
+                <div class="opacity-50">|</div>
+                <div><i class="bi bi-airplane text-info me-1" aria-hidden="true"></i> <strong th:text="${airCount}">0</strong> vé máy bay</div>
+                <div class="opacity-50">|</div>
+                <div><i class="bi bi-bus-front text-warning me-1" aria-hidden="true"></i> <strong th:text="${busCount}">0</strong> vé xe khách</div>
+            </div>
+            */-->
         </div>
     </section>
 
@@ -33,28 +44,40 @@
         <div class="search-box-card">
             <form th:action="@{/search}" method="get" class="row g-3 align-items-end">
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-secondary">Phương tiện</label>
-                    <select class="form-select" name="type">
-                        <option value="ALL">Tất cả (Bay & Xe)</option>
-                        <option value="AIR">✈️ Máy bay</option>
-                        <option value="BUS">🚌 Xe khách</option>
+                    <label for="searchType" class="form-label small fw-bold text-secondary">Phương tiện</label>
+                    <select id="searchType" class="form-select" name="type">
+                        <option value="ALL">Tất cả (Bay &amp; Xe)</option>
+                        <option value="AIR">Máy bay</option>
+                        <option value="BUS">Xe khách</option>
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <label class="form-label small fw-bold text-secondary">Điểm khởi hành</label>
-                    <input type="text" class="form-control" name="departure" placeholder="VD: TP. Hồ Chí Minh, Hà Nội...">
+                <div class="col-md-2">
+                    <label for="searchDeparture" class="form-label small fw-bold text-secondary">Điểm khởi hành</label>
+                    <select id="searchDeparture" class="form-select" name="departure">
+                        <option value="">Tất cả điểm đi</option>
+                        <option th:each="loc : ${departureLocations}" th:value="${loc}" th:text="${loc}"></option>
+                    </select>
+                </div>
+                <div class="col-auto d-none d-md-flex align-items-end">
+                    <button type="button" id="swapLocationsBtn" class="btn btn-outline-primary" style="min-height: 44px;"
+                            aria-label="Đảo điểm đi và điểm đến" title="Đảo chiều đi / đến">
+                        <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-secondary">Điểm đến</label>
-                    <input type="text" class="form-control" name="arrival" placeholder="VD: Đà Lạt, Đà Nẵng, Phú Quốc...">
+                    <label for="searchArrival" class="form-label small fw-bold text-secondary">Điểm đến</label>
+                    <select id="searchArrival" class="form-select" name="arrival">
+                        <option value="">Tất cả điểm đến</option>
+                        <option th:each="loc : ${arrivalLocations}" th:value="${loc}" th:text="${loc}"></option>
+                    </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-secondary">Ngày đi</label>
-                    <input type="date" class="form-control" name="date">
+                    <label for="searchDate" class="form-label small fw-bold text-secondary">Ngày đi</label>
+                    <input id="searchDate" type="date" class="form-control" name="date">
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
-                        <i class="bi bi-search me-1"></i> Tìm Chuyến
+                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2" style="min-height: 44px;">
+                        <i class="bi bi-search me-1" aria-hidden="true"></i> Tìm Chuyến
                     </button>
                 </div>
             </form>
@@ -63,80 +86,88 @@
 
     <!-- Upcoming Featured Trips -->
     <section class="container my-5">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
             <div>
-                <h3 class="fw-bold mb-1 text-dark">Chuyến Bay & Chuyến Xe Sắp Khởi Hành</h3>
-                <p class="text-secondary small mb-0">Số ghế trống được cập nhật trực tiếp theo thời gian thực.</p>
+                <h2 class="h3 fw-bold mb-1 text-dark" style="font-size: 1.55rem;">Chuyến Bay &amp; Chuyến Xe Sắp Khởi Hành</h2>
+                <p class="text-secondary small mb-0">Số ghế trống được đồng bộ trực tiếp từ kho vé theo thời gian thực.</p>
             </div>
             <a th:href="@{/search}" class="btn btn-outline-primary btn-sm fw-semibold">
-                Xem tất cả lịch trình <i class="bi bi-arrow-right ms-1"></i>
+                Xem tất cả lịch trình <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
             </a>
         </div>
 
         <div class="row g-3">
             <div class="col-md-6 col-lg-3" th:each="trip : ${featuredTrips}">
-                <div class="card h-100 border-0 shadow-sm rounded-4 card-ticket">
+                <article class="card h-100 card-ticket">
                     <div class="card-body d-flex flex-column p-3">
                         <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span th:if="${trip.transportType.name() == 'AIR'}" class="badge bg-info-subtle text-info-emphasis border border-info-subtle">
-                                <i class="bi bi-airplane me-1"></i>Hàng không
+                            <span th:if="${trip.transportType.name() == 'AIR'}" class="badge badge-air">
+                                <i class="bi bi-airplane-fill me-1" aria-hidden="true"></i>Hàng không
                             </span>
-                            <span th:if="${trip.transportType.name() == 'BUS'}" class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
-                                <i class="bi bi-bus-front me-1"></i>Xe khách
+                            <span th:if="${trip.transportType.name() == 'BUS'}" class="badge badge-bus">
+                                <i class="bi bi-bus-front-fill me-1" aria-hidden="true"></i>Xe khách
                             </span>
-                            <span class="badge bg-success-subtle text-success fw-semibold"
+                            <span class="badge bg-success-subtle text-success fw-semibold tabular-nums"
                                   th:text="'Còn ' + ${trip.availableSeats} + ' chỗ'"></span>
                         </div>
 
-                        <h6 class="fw-bold text-dark mb-1" th:text="${trip.departureLocation} + ' ➔ ' + ${trip.arrivalLocation}"></h6>
+                        <h3 class="h6 fw-bold text-dark mb-1">
+                            <span th:text="${trip.departureLocation}"></span>
+                            <i class="bi bi-arrow-right mx-1 text-primary" aria-hidden="true"></i>
+                            <span th:text="${trip.arrivalLocation}"></span>
+                        </h3>
                         <p class="small text-secondary mb-2" th:text="${trip.vehicleName}"></p>
 
-                        <div class="small text-muted mb-3">
-                            <div><i class="bi bi-calendar-event me-1"></i><span th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy HH:mm')}"></span></div>
-                            <div><i class="bi bi-clock me-1"></i>Thời gian: <span th:text="${trip.durationText}"></span> · <span th:text="${trip.seatClass}"></span></div>
+                        <div class="route-line mb-2">
+                            <span class="font-monospace fw-semibold" th:text="${trip.tripId}"></span>
+                            <span class="route-line-bar"></span>
+                            <span th:text="${trip.durationText}"></span>
+                        </div>
+
+                        <div class="small text-muted mb-3 tabular-nums">
+                            <div><i class="bi bi-calendar-event me-1" aria-hidden="true"></i><span th:text="${#temporals.format(trip.departureTime, 'dd/MM/yyyy HH:mm')}"></span></div>
+                            <div><i class="bi bi-award me-1" aria-hidden="true"></i><span th:text="${trip.seatClass}"></span></div>
                         </div>
 
                         <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
                             <div>
-                                <span class="text-muted small d-block">Giá chỉ từ</span>
-                                <strong class="text-danger fs-6" th:text="${#numbers.formatDecimal(trip.basePrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                <span class="text-muted small d-block">Giá từ</span>
+                                <strong class="text-danger fs-6 tabular-nums" th:text="${#numbers.formatDecimal(trip.basePrice, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
                             </div>
                             <a th:if="${trip.transportType.name() == 'AIR'}"
                                th:href="@{/bookings/new-air(tripId=${trip.tripId})}"
                                class="btn btn-primary btn-sm fw-semibold">Chọn ghế</a>
                             <a th:if="${trip.transportType.name() == 'BUS'}"
                                th:href="@{/bookings/new-bus(tripId=${trip.tripId})}"
-                               class="btn btn-warning btn-sm fw-semibold text-dark">Chọn ghế</a>
+                               class="btn btn-accent btn-sm fw-semibold">Chọn ghế</a>
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
 
-    <!-- Service Guarantees -->
+    <!-- 3-Step Horizontal Rail -->
     <section class="container my-5">
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="text-primary fs-2 mb-2"><i class="bi bi-grid-3x3-gap-fill"></i></div>
-                    <h5 class="fw-bold">Chọn Ghế Trực Quan</h5>
-                    <p class="text-secondary small mb-0">Sơ đồ khoang máy bay và giường nằm 2 tầng hiển thị rõ ghế đã đặt và ghế còn trống, chống trùng chỗ.</p>
-                </div>
+        <div class="mb-3">
+            <h2 class="h4 fw-bold text-dark mb-1">Quy Trình Đặt Vé 3 Bước</h2>
+            <p class="text-secondary small mb-0">Rõ ràng ở từng thao tác từ lúc chọn ghế đến khi nhận mã QR.</p>
+        </div>
+        <div class="tp-rail">
+            <div class="tp-rail-step">
+                <div class="fw-bold text-primary small mb-1"><i class="bi bi-grid-3x3-gap-fill me-1" aria-hidden="true"></i> Bước 1 · Chọn Chuyến &amp; Ghế</div>
+                <h3 class="h6 fw-bold mb-1">Một Chiều hoặc Khứ Hồi</h3>
+                <p class="text-secondary small mb-0">Ưu đãi giảm 5% khi đặt khứ hồi, khóa ghế đã đặt theo thời gian thực.</p>
             </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="text-success fs-2 mb-2"><i class="bi bi-qr-code"></i></div>
-                    <h5 class="fw-bold">Vé Điện Tử Mã QR Chuẩn</h5>
-                    <p class="text-secondary small mb-0">Phát hành thẻ lên tàu/xe kèm mã QR xác thực tức thì, dễ dàng in ấn hoặc xuất trình tại quầy soát vé.</p>
-                </div>
+            <div class="tp-rail-step">
+                <div class="fw-bold text-warning-emphasis small mb-1"><i class="bi bi-shield-check me-1" aria-hidden="true"></i> Bước 2 · Giữ Chỗ &amp; Thanh Toán</div>
+                <h3 class="h6 fw-bold mb-1">An Toàn Theo Chuẩn PRG</h3>
+                <p class="text-secondary small mb-0">Chống gửi trùng đơn khi F5 bằng HTTP 303, hỗ trợ VNPAY-QR, MoMo, chuyển khoản.</p>
             </div>
-            <div class="col-md-4">
-                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
-                    <div class="text-warning fs-2 mb-2"><i class="bi bi-arrow-repeat"></i></div>
-                    <h5 class="fw-bold">Giữ Chỗ 15 Phút & Hoàn Hủy Rõ Ràng</h5>
-                    <p class="text-secondary small mb-0">Hỗ trợ thanh toán VNPAY-QR, MoMo, chuyển khoản ngân hàng hoặc nộp tiền mặt trực tiếp tại quầy vé.</p>
-                </div>
+            <div class="tp-rail-step">
+                <div class="fw-bold text-success small mb-1"><i class="bi bi-qr-code me-1" aria-hidden="true"></i> Bước 3 · Nhận Vé Điện Tử</div>
+                <h3 class="h6 fw-bold mb-1">Boarding Pass Mã QR</h3>
+                <p class="text-secondary small mb-0">Phát hành vé điện tử kèm mã QR chuẩn ISO/IEC 18004, hỗ trợ in và soát vé tại quầy.</p>
             </div>
         </div>
     </section>

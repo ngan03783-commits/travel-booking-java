@@ -9,8 +9,10 @@ import vn.edu.hcmunre.cntt.travelbooking.constant.RoleType;
 import vn.edu.hcmunre.cntt.travelbooking.constant.TransportType;
 import vn.edu.hcmunre.cntt.travelbooking.dto.BookingRequestDTO;
 import vn.edu.hcmunre.cntt.travelbooking.entity.Booking;
+import vn.edu.hcmunre.cntt.travelbooking.entity.Ticket;
 import vn.edu.hcmunre.cntt.travelbooking.entity.User;
 import vn.edu.hcmunre.cntt.travelbooking.repository.BookingRepository;
+import vn.edu.hcmunre.cntt.travelbooking.repository.TicketRepository;
 import vn.edu.hcmunre.cntt.travelbooking.service.statemachine.BookingStateMachine;
 import vn.edu.hcmunre.cntt.travelbooking.service.strategy.FareCalculationResult;
 import vn.edu.hcmunre.cntt.travelbooking.service.strategy.TicketBookingStrategy;
@@ -26,14 +28,20 @@ import java.util.UUID;
 public class BookingService {
 
     private final BookingRepository bookingRepository;
+    private final TicketRepository ticketRepository;
+    private final ScheduleCatalogService scheduleCatalogService;
     private final TicketStrategyFactory strategyFactory;
     private final BookingStateMachine stateMachine;
 
     @Autowired
     public BookingService(BookingRepository bookingRepository,
+                          TicketRepository ticketRepository,
+                          ScheduleCatalogService scheduleCatalogService,
                           TicketStrategyFactory strategyFactory,
                           BookingStateMachine stateMachine) {
         this.bookingRepository = bookingRepository;
+        this.ticketRepository = ticketRepository;
+        this.scheduleCatalogService = scheduleCatalogService;
         this.strategyFactory = strategyFactory;
         this.stateMachine = stateMachine;
     }
@@ -45,6 +53,19 @@ public class BookingService {
         // 1. Thẩm định nghiệp vụ qua Strategy Pattern (Vé máy bay / Vé xe khách)
         TicketBookingStrategy strategy = strategyFactory.getStrategy(request.getTransportType());
         strategy.validateBooking(request);
+
+        // 1b. Kiểm tra giới hạn đặt chỗ (Booking Limit) cho vé máy bay: tối đa 5 vé ACTIVE/chuyến/tài khoản
+        if (request.getTransportType() == TransportType.AIR && user != null && !user.getRole().isInternalStaff()) {
+            long activeCount = bookingRepository.findByUserOrderByCreatedAtDesc(user).stream()
+                    .filter(b -> b.getTransportType() == TransportType.AIR
+                            && b.getStatus().isActive()
+                            && b.getVehicleName().equalsIgnoreCase(request.getVehicleName().trim())
+                            && b.getDepartureTime().equals(request.getDepartureTime()))
+                    .count();
+            if (activeCount >= 5) {
+                throw new IllegalStateException("Mỗi tài khoản chỉ được giữ tối đa 5 vé máy bay đang hoạt động trên cùng một chuyến bay.");
+            }
+        }
 
         // 2. Kiểm tra trùng ghế trên cùng chuyến (trừ trường hợp em bé ngồi cùng người lớn)
         String seatCode = request.getSeatCode() != null ? request.getSeatCode().trim().toUpperCase() : "";
@@ -80,7 +101,31 @@ public class BookingService {
         booking.setDepartureLocation(request.getDepartureLocation().trim());
         booking.setArrivalLocation(request.getArrivalLocation().trim());
         booking.setDepartureTime(request.getDepartureTime());
-        booking.setSeatCode(isInfant ? "INFANT" : (seatCode.isEmpty() ? "Tự động" : seatCode));
+        booking.setRoundTrip(request.isRoundTrip());
+        String assignedOutboundSeat = isInfant ? "INFANT" : (seatCode.isEmpty() ? "Tự động" : seatCode);
+        booking.setSeatCode(assignedOutboundSeat);
+
+        if (request.isRoundTrip()) {
+            booking.setReturnTime(request.getReturnTime());
+            String rawReturnSeat = request.getReturnSeatCode() != null ? request.getReturnSeatCode().trim().toUpperCase() : "";
+            String returnSeat = isInfant ? "INFANT" : (rawReturnSeat.isEmpty() ? assignedOutboundSeat : rawReturnSeat);
+            if (!isInfant && !"Tự động".equals(returnSeat)) {
+                List<String> occupiedReturn = getOccupiedSeats(
+                        request.getTransportType(),
+                        request.getVehicleName().trim(),
+                        request.getArrivalLocation().trim(),
+                        request.getDepartureLocation().trim(),
+                        request.getReturnTime()
+                );
+                if (occupiedReturn.stream().anyMatch(s -> s.equalsIgnoreCase(returnSeat))) {
+                    throw new IllegalStateException("Ghế chặng về " + returnSeat + " đã có người đặt. Vui lòng chọn ghế khác.");
+                }
+            }
+            booking.setReturnSeatCode(returnSeat);
+        } else {
+            booking.setReturnTime(null);
+            booking.setReturnSeatCode(null);
+        }
         booking.setSeatClass(request.getSeatClass() != null ? request.getSeatClass().trim() : "Tiêu chuẩn");
 
         booking.setPassengerName(request.getPassengerName().trim());
@@ -96,6 +141,20 @@ public class BookingService {
         booking.setExtraFee(fare.getExtraFee());
         booking.setTotalAmount(fare.getTotalAmount());
         booking.setNote(request.getNote());
+
+        // Liên kết kho vé (tickets) & trừ số ghế khả dụng
+        Ticket matchedTicket = ticketRepository
+                .findFirstByTransportTypeAndVehicleNameIgnoreCaseAndDepartureLocationIgnoreCaseAndArrivalLocationIgnoreCaseAndDepartureTime(
+                        request.getTransportType(),
+                        request.getVehicleName().trim(),
+                        request.getDepartureLocation().trim(),
+                        request.getArrivalLocation().trim(),
+                        request.getDepartureTime())
+                .orElse(null);
+        if (matchedTicket != null) {
+            scheduleCatalogService.decrementSeat(matchedTicket);
+            booking.setTicket(matchedTicket);
+        }
 
         // 5. Kích hoạt State Machine ở trạng thái CREATED (giữ chỗ 15 phút)
         return stateMachine.initializeBooking(booking);
@@ -115,7 +174,11 @@ public class BookingService {
     public void expireOverdueHolds() {
         List<Booking> expired = bookingRepository.findExpiredCreatedBookings(LocalDateTime.now());
         for (Booking b : expired) {
+            ReservationStatus before = b.getStatus();
             stateMachine.expireIfOverdue(b);
+            if (before == ReservationStatus.CREATED && b.getStatus() == ReservationStatus.EXPIRED && b.getTicket() != null) {
+                scheduleCatalogService.releaseSeat(b.getTicket());
+            }
         }
     }
 
@@ -140,7 +203,7 @@ public class BookingService {
     @Transactional
     public List<Booking> getBookingsForUser(User user) {
         expireOverdueHolds();
-        if (user.getRole() == RoleType.ROLE_ADMIN || user.getRole() == RoleType.ROLE_STAFF) {
+        if (user.getRole().isInternalStaff()) {
             return bookingRepository.findAllByOrderByCreatedAtDesc();
         }
         return bookingRepository.findByUserOrderByCreatedAtDesc(user);
@@ -165,7 +228,7 @@ public class BookingService {
     public Booking payBooking(Long id, String paymentMethod, User user) {
         Booking booking = getBookingById(id);
         boolean isGuestBooking = booking.getUser() == null;
-        boolean isPrivileged = user != null && (user.getRole() == RoleType.ROLE_ADMIN || user.getRole() == RoleType.ROLE_STAFF);
+        boolean isPrivileged = user != null && user.getRole().isInternalStaff();
         boolean isOwner = user != null && booking.getUser() != null && booking.getUser().getId().equals(user.getId());
         if (!isGuestBooking && !isPrivileged && !isOwner) {
             throw new AccessDeniedException("Bạn không thể thanh toán đơn của người khác.");
@@ -176,8 +239,8 @@ public class BookingService {
 
     @Transactional(rollbackFor = Exception.class)
     public Booking checkInBooking(Long id, User staff) {
-        if (staff == null || (staff.getRole() != RoleType.ROLE_STAFF && staff.getRole() != RoleType.ROLE_ADMIN)) {
-            throw new AccessDeniedException("Chỉ nhân viên quầy vé hoặc quản trị viên mới được phép làm thủ tục soát vé.");
+        if (staff == null || !staff.getRole().isInternalStaff()) {
+            throw new AccessDeniedException("Chỉ điều hành viên hoặc quản trị viên mới được phép làm thủ tục soát vé.");
         }
         Booking booking = getBookingById(id);
         return stateMachine.checkIn(booking);
@@ -186,15 +249,43 @@ public class BookingService {
     @Transactional(rollbackFor = Exception.class)
     public void cancelBooking(Long id, User user, String reason) {
         Booking booking = getBookingById(id);
-        boolean isAdminOrStaff = user != null && (user.getRole() == RoleType.ROLE_ADMIN || user.getRole() == RoleType.ROLE_STAFF);
+        boolean isAdminOrStaff = user != null && user.getRole().isInternalStaff();
         boolean isOwner = user != null && booking.getUser() != null && booking.getUser().getId().equals(user.getId());
         if (!isAdminOrStaff && !isOwner) {
             throw new AccessDeniedException("Bạn không có quyền hủy đơn của người khác.");
         }
         stateMachine.cancel(booking, reason != null ? reason : "Hủy theo yêu cầu");
+        if (booking.getTicket() != null) {
+            scheduleCatalogService.releaseSeat(booking.getTicket());
+        }
     }
 
     public BigDecimal getTotalRevenue() {
         return bookingRepository.calculateTotalRevenue();
+    }
+
+    public BigDecimal getRevenueByTransportType(TransportType type) {
+        return bookingRepository.findByTransportTypeOrderByCreatedAtDesc(type).stream()
+                .filter(b -> b.getStatus() == ReservationStatus.CONFIRMED
+                        || b.getStatus() == ReservationStatus.CHECKED_IN
+                        || (b.getStatus() == ReservationStatus.CANCELLED && b.getPaidAt() != null))
+                .map(b -> b.getTotalAmount().subtract(b.getRefundAmount() != null ? b.getRefundAmount() : BigDecimal.ZERO))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public long countAllBookings() {
+        return bookingRepository.count();
+    }
+
+    public long countByTransportType(TransportType type) {
+        return bookingRepository.countByTransportType(type);
+    }
+
+    public long countByStatus(ReservationStatus status) {
+        return bookingRepository.countByStatus(status);
+    }
+
+    public List<Booking> getRecentBookings(int limit) {
+        return bookingRepository.findAllByOrderByCreatedAtDesc().stream().limit(limit).toList();
     }
 }

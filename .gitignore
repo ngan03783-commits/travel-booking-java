@@ -4,3 +4,6 @@ target/
 *.log
 .DS_Store
 *.command
+.agent/
+.agents/
+.impeccable/
